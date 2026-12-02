@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { errorMessage } from '@/lib/supabase'
 import { milestonesRepo } from '@/data/repositories/milestones.repo'
 import { fraseDeHito, resumenDeHito } from '@/domain/plan/hitos'
+import { CLASE_RESALTADO, useFoco, useResaltado } from '@/hooks/use-foco'
 import type { WorkCapabilities } from '@/domain/permissions/work-capabilities'
 import type { TaskStatus } from '@/data/types/database'
 
@@ -89,6 +90,23 @@ export function MilestonesCard({
   const rows = hitos.data ?? []
   const editando = rows.find((h) => h.id === editandoId) ?? null
 
+  /**
+   * EL AVISO SEÑALA EL HITO DEL QUE HABLA (migración 0037).
+   *
+   * «Se acerca un hito» trae `?hito=<id>`. Un hito no se abre —cabe entero en
+   * su fila: nombre, fecha y qué le cuelga—, así que aquí el destino no es un
+   * diálogo sino la fila misma: se desplaza hasta ella y se resalta. En un
+   * trabajo con depósito, defensa y tres entregas de artículo, llevar «arriba
+   * de los hitos» no distingue de cuál hablaba el aviso.
+   *
+   * UN SOLO `ref` para toda la lista, el de la fila señalada: los hooks no
+   * pueden llamarse dentro de un `map`, y extraer un componente por fila para
+   * esto solo habría partido en dos una tarjeta que se lee de un tirón.
+   */
+  const { id: hitoDelAviso, visita } = useFoco('hito')
+  const senalado = hitoDelAviso !== null && rows.some((h) => h.id === hitoDelAviso)
+  const { ref: filaDelAviso, resaltado } = useResaltado<HTMLLIElement>(senalado, visita)
+
   // Se lleva el hito al formulario y se pone el foco donde se va a escribir: en
   // una tarjeta con varios hitos, cambiar los campos de abajo sin mover el foco
   // parece que no ha pasado nada.
@@ -134,7 +152,14 @@ export function MilestonesCard({
               // pruebas: las subtareas no suman, y lo hecho sigue en el total.
               const trabajo = fraseDeHito(resumenDeHito(tareas, h.id))
               return (
-                <li key={h.id} className="flex items-start gap-2 text-sm">
+                <li
+                  key={h.id}
+                  ref={h.id === hitoDelAviso ? filaDelAviso : undefined}
+                  className={cn(
+                    'flex items-start gap-2 scroll-mt-20 text-sm',
+                    h.id === hitoDelAviso && resaltado && CLASE_RESALTADO,
+                  )}
+                >
                   <input
                     id={`hito-${h.id}`}
                     type="checkbox"

@@ -264,6 +264,19 @@ del mismo trabajo.
   decisión, y con un solo nivel una cadena de padres no puede tener ciclos. `notify_comment_reply`
   distingue ahora al autor del comentario contestado («ha respondido a tu comentario») del resto del
   hilo. Comprobación 26 de `verify.sql`; pruebas `[205]`–`[208]`.
+- **El aviso lleva a donde hay algo que hacer** (`0037`): `notifications.link` ya no es
+  `/trabajos/<id>` para los ocho tipos de aviso. Lo escriben dos funciones —`app.enlace_del_aviso(trabajo,
+  clave, id)` y `app.enlace_del_comentario(trabajo, tipo, entidad, comentario)`— y no siete
+  concatenaciones sueltas, porque el nombre de cada parámetro (`tarea`, `hito`, `reunion`,
+  `documento`, `comentario`) es **el contrato con el navegador**: lo lee `src/domain/avisos/foco.ts`,
+  y un nombre mal escrito no da ningún error —el aviso se crea, se reparte, suena en el móvil y al
+  pulsarlo no pasa nada—. El comentario enlaza siempre al comentario **y además** a lo que haya que
+  abrir para verlo, que sale de `comments.entity_type`. Las siete funciones que crean avisos se
+  reescriben enteras y **no cambia ni un destinatario**: cambia el último argumento de `app.notify`.
+  Las `dedupe_key` se mantienen idénticas a propósito: tocarlas resucitaría de golpe todos los
+  recordatorios ya enviados. La migración arregla además los recordatorios de fechas que ya estaban
+  en el buzón, porque su `dedupe_key` lleva dentro el identificador de la tarea o del hito.
+  Comprobación 27 de `verify.sql`; pruebas `[210]`–`[214]`.
 - `comments` polimórfico controlado: `work_id` obligatorio + `entity_type` (`WORK`/`TASK`/`DOCUMENT`/
   `MEETING`) + `entity_id`, `parent_comment_id`, `mentions uuid[]`. `work_id` siempre presente es lo
   que permite una política RLS única y eficiente para todos los comentarios.

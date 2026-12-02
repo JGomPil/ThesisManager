@@ -44,6 +44,8 @@ import { TaskDetailDialog } from '@/features/tasks/task-detail-dialog'
 import { propsDeApertura } from '@/components/common/row-link'
 import { useIsPhone } from '@/hooks/use-media-query'
 import { useScrollX } from '@/hooks/use-scroll-x'
+import { useAbrirElFoco } from '@/hooks/use-foco'
+import { tarjetaDeLaTarea } from '@/domain/avisos/foco'
 
 export function TaskBoard({
   work,
@@ -106,6 +108,29 @@ export function TaskBoard({
    * Filtra las dos vistas, el tablero y la lista, porque es la misma pregunta.
    */
   const [filtroColor, setFiltroColor] = React.useState<string | null>(null)
+
+  /**
+   * EL AVISO ABRE LA TAREA DE LA QUE HABLA (migración 0037).
+   *
+   * «Tienes una tarea nueva» y «una tarea vence hoy» traen el identificador de
+   * la tarea en el enlace (`?tarea=<id>`). Antes llevaban a la ficha del
+   * trabajo y ahí se acababa el aviso: en un plan con treinta tarjetas
+   * repartidas en cinco columnas, encontrar CUÁL era quedaba de tu cuenta.
+   *
+   * Se quita el filtro de color: con un filtro puesto, la tarjeta del aviso
+   * puede no estar en el tablero, y el diálogo se abriría vacío. El aviso manda
+   * sobre el filtro, que es una preferencia de hace cinco minutos.
+   *
+   * Qué tarjeta abrir cuando el aviso habla de un PUNTO de una lista de
+   * comprobación lo decide `tarjetaDeLaTarea`, en el dominio con sus pruebas.
+   */
+  useAbrirElFoco('tarea', (id) => {
+    const tarjeta = tarjetaDeLaTarea(tasks.data ?? [], id)
+    if (tarjeta === null) return false
+    setFiltroColor(null)
+    setOpenTaskId(tarjeta)
+    return true
+  })
 
   // Qué COLUMNA se arrastra y sobre cuál está. Es un arrastre distinto del de
   // las tarjetas y con su propio estado: los dos gestos conviven en el mismo

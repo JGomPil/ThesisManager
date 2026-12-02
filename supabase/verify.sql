@@ -521,6 +521,53 @@ with comprobaciones as (
            where tgrelid = 'public.comments'::regclass and tgname = 'comments_parent_valido')
 
   union all
+  -- 5.septdecies La 0037: el aviso lleva a donde hay algo que hacer. Lo que se
+  --              vigila es que las siete funciones que crean avisos escriban el
+  --              enlace con `app.enlace_del...` y que esas funciones escriban los
+  --              nombres que lee el navegador (`src/domain/avisos/foco.ts`). Un
+  --              enlace mal escrito NO DA NINGUN ERROR: el aviso se crea, se
+  --              reparte, suena en el movil y al pulsarlo no pasa nada, que es
+  --              exactamente el fallo que la 0037 vino a arreglar.
+  select 27, 'migracion 0037: el aviso lleva a su sitio, no a la cabecera del trabajo',
+         case when (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'app'
+                       and p.proname in ('enlace_del_aviso', 'enlace_del_comentario')) = 2
+                   and (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                         where n.nspname = 'app'
+                           and p.proname in ('notify_task_assigned', 'notify_comment_mentions',
+                                             'notify_document_version', 'notify_meeting',
+                                             'notify_doc_comment', 'notify_comment_reply',
+                                             'encolar_avisos_de_fechas')
+                           and pg_get_functiondef(p.oid) like '%app.enlace_del%') = 7
+                   -- Los nombres, por el catalogo y NO ejecutando la funcion:
+                   -- si la 0037 no esta aplicada, llamarla rompe la consulta
+                   -- entera en vez de contestar «falta».
+                   and coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'app'
+                                    and p.proname = 'enlace_del_comentario'), '')
+                       like '%?comentario=%&tarea=%'
+              then 'OK' else 'FALLO' end,
+         (select case when count(*) = 7 then 'los siete avisos llevan a su sitio'
+                      else 'AVISOS QUE SIGUEN LLEVANDO A LA CABECERA: '
+                           || coalesce((select string_agg(q.proname, ', ' order by q.proname)
+                                          from pg_proc q join pg_namespace m on m.oid = q.pronamespace
+                                         where m.nspname = 'app'
+                                           and q.proname in ('notify_task_assigned', 'notify_comment_mentions',
+                                                             'notify_document_version', 'notify_meeting',
+                                                             'notify_doc_comment', 'notify_comment_reply',
+                                                             'encolar_avisos_de_fechas')
+                                           and pg_get_functiondef(q.oid) not like '%app.enlace_del%'),
+                                       'falta la 0037') end
+            from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'app'
+             and p.proname in ('notify_task_assigned', 'notify_comment_mentions',
+                               'notify_document_version', 'notify_meeting',
+                               'notify_doc_comment', 'notify_comment_reply',
+                               'encolar_avisos_de_fechas')
+             and pg_get_functiondef(p.oid) like '%app.enlace_del%')
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE

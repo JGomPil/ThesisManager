@@ -26,6 +26,7 @@ import {
 } from '@/data/repositories/documents.repo'
 import { tasksRepo } from '@/data/repositories/tasks.repo'
 import { useDocumentTypes } from '@/hooks/use-catalogs'
+import { useAbrirElFoco } from '@/hooks/use-foco'
 import { DocumentDetailDialog } from '@/features/documents/document-detail-dialog'
 import {
   documentFormSchema, versionFormSchema,
@@ -85,6 +86,26 @@ export function DocumentsCard({
   const comentarios = useQuery({
     queryKey: qk.documents.commentCounts(workId),
     queryFn: () => documentsRepo.commentCounts(workId),
+  })
+
+  /**
+   * EL AVISO ABRE LA FICHA DEL DOCUMENTO DEL QUE HABLA (migración 0037).
+   *
+   * «Hay una entrega para revisar» y «comentario sobre un documento» traen
+   * `?documento=<id>`. Y aquí el destino importa más que en ningún otro aviso,
+   * porque lo que hay que hacer —leer la versión, marcarla revisada, contestar
+   * el comentario— está todo dentro de esa ficha.
+   *
+   * `taskId` lo desactiva: esta misma tarjeta se pinta también DENTRO de la
+   * ficha de una tarea, recortada a los documentos de esa tarea. Las dos copias
+   * leerían el mismo parámetro, y la de dentro abriría una ficha vacía cuando
+   * el documento del aviso no es de esa tarea.
+   */
+  useAbrirElFoco('documento', (id) => {
+    if (taskId) return true
+    if (!(docs.data ?? []).some((d) => d.id === id)) return false
+    setAbierto(id)
+    return true
   })
 
   const archive = useMutation({

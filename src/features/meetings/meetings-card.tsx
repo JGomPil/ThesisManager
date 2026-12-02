@@ -29,6 +29,7 @@ import { meetingFormSchema, type MeetingFormValues } from '@/schemas/work'
 import type { WorkWithRelations } from '@/data/repositories/works.repo'
 import type { WorkCapabilities } from '@/domain/permissions/work-capabilities'
 import { CommentsThread } from '@/features/comments/comments-thread'
+import { useAbrirElFoco } from '@/hooks/use-foco'
 
 /**
  * Reuniones de seguimiento, con acta estructurada.
@@ -70,6 +71,22 @@ export function MeetingsCard({
   const meetings = useQuery({
     queryKey: qk.meetings.byWork(work.id),
     queryFn: () => meetingsRepo.byWork(work.id),
+  })
+
+  /**
+   * EL AVISO ABRE EL ACTA DE LA REUNIÓN DE LA QUE HABLA (migración 0037).
+   *
+   * «Reunión convocada» y «reunión movida de fecha» traen `?reunion=<id>`. El
+   * aviso de una reunión es el que peor terminaba: la reunión está en una lista
+   * de la columna ancha, y lo que de verdad se va a buscar —la hora, el enlace
+   * de la videollamada, los acuerdos— vive DENTRO del acta, que es un diálogo.
+   * Un ancla no habría servido: no se puede desplazar hasta algo que no está
+   * pintado.
+   */
+  useAbrirElFoco('reunion', (id) => {
+    if (!(meetings.data ?? []).some((m) => m.id === id)) return false
+    setOpenId(id)
+    return true
   })
 
   const rows = meetings.data ?? []

@@ -16,6 +16,7 @@ import { commentsRepo } from '@/data/repositories/comments.repo'
 import type { CommentEntityType } from '@/data/types/database'
 import type { WorkMemberWithRole } from '@/data/repositories/works.repo'
 import { agruparEnHilos, raizDeLaRespuesta } from '@/domain/comments/hilos'
+import { CLASE_RESALTADO, useFoco, useResaltado } from '@/hooks/use-foco'
 import type { CommentWithAuthor } from '@/data/repositories/comments.repo'
 
 /**
@@ -341,8 +342,30 @@ function Comentario({
   puedeResponder: boolean
   onResponder: () => void
 }) {
+  /**
+   * EL AVISO SEÑALA EL COMENTARIO DEL QUE HABLA (migración 0037).
+   *
+   * «Te ha mencionado» y «ha respondido a tu comentario» traen
+   * `?comentario=<id>`, y cuando el hilo no es el del trabajo sino el de una
+   * tarea, una reunión o un documento, traen ADEMÁS el parámetro que abre esa
+   * ficha. Así que el aviso de una mención en una tarea abre la tarea y, dentro,
+   * resalta el comentario: eso es «donde hay algo que hacer».
+   *
+   * LA LECTURA ESTÁ AQUÍ, EN EL COMENTARIO, y no en el hilo, porque el mismo
+   * parámetro lo leen todos los hilos montados y solo uno contiene ese
+   * comentario: el que lo contiene lo encuentra, y los demás no hacen nada. Un
+   * hilo que tuviera que preguntarse si el comentario es suyo necesitaría
+   * saberlo antes de haberlo cargado.
+   */
+  const { id: focoComentario, visita } = useFoco('comentario')
+  const esElDelAviso = focoComentario === c.id
+  const { ref, resaltado } = useResaltado<HTMLDivElement>(esElDelAviso, visita)
+
   return (
-    <div className="flex gap-2">
+    <div
+      ref={ref}
+      className={cn('flex gap-2 scroll-mt-20', resaltado && CLASE_RESALTADO)}
+    >
             {/* Antes era un círculo gris con una sola letra. Con foto se
                 reconoce a quien escribe sin leer, que en un hilo largo es la
                 diferencia entre seguirlo y releerlo. */}
