@@ -19,6 +19,7 @@ import {
   attentionReasons, attentionSeverity, ATTENTION_LABELS, computeWorkProgress, daysUntil,
 } from '@/domain/works/progress'
 import { resolveWorkCapabilities } from '@/domain/permissions/work-capabilities'
+import { enlaceDelFoco } from '@/domain/avisos/foco'
 
 export function DashboardPage() {
   const { userId, isOrgAdmin, profile } = useAuth()
@@ -159,7 +160,11 @@ export function DashboardPage() {
                 return (
                   // `items-start`, porque el título puede ocupar dos líneas y la
                   // fecha tiene que quedarse arriba, a la altura de la primera.
-                  <li key={t.id} className="flex cursor-pointer items-start gap-3 py-2 text-sm" {...rowLink(`/trabajos/${t.work_id}`)}>
+                  // LA FILA ES UNA TAREA, Y LLEVA A LA TAREA (0037). Llevaba a la
+                  // cabecera del trabajo, que es el mismo fallo que tenian los
+                  // avisos de la campana: enterarse de que algo te espera y
+                  // tener que ir a buscarlo entre treinta tarjetas.
+                  <li key={t.id} className="flex cursor-pointer items-start gap-3 py-2 text-sm" {...rowLink(enlaceDelFoco(t.work_id, 'tarea', t.id))}>
                     {/* EL TÍTULO PARTE EN VARIAS LÍNEAS, no se recorta.
                         `truncate` dejaba «TFG: Analisis de la variabilidad…» y
                         el resto no había forma de leerlo: en un teléfono no se
@@ -169,7 +174,7 @@ export function DashboardPage() {
                         navegador ofreciera «ver la versión de escritorio».
                         Una fila de dos líneas es más alta; un título que no se
                         puede leer no sirve de nada. */}
-                    <Link to={`/trabajos/${t.work_id}`} className="min-w-0 flex-1 hover:underline">
+                    <Link to={enlaceDelFoco(t.work_id, 'tarea', t.id)} className="min-w-0 flex-1 hover:underline">
                       <span className="block break-words font-medium">{t.title}</span>
                       <span className="block break-words text-xs text-muted-foreground">{t.work?.title}</span>
                     </Link>

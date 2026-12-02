@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leerFoco, tarjetaDeLaTarea } from '@/domain/avisos/foco'
+import { enlaceDelFoco, leerFoco, tarjetaDeLaTarea } from '@/domain/avisos/foco'
 
 describe('leerFoco', () => {
   it('sin cadena de consulta, no hay foco', () => {
@@ -31,6 +31,21 @@ describe('leerFoco', () => {
     expect(leerFoco('?pagina=3&tarea=t1')).toEqual({
       tarea: 't1', hito: null, reunion: null, documento: null, comentario: null,
     })
+  })
+})
+
+describe('enlaceDelFoco', () => {
+  it('escribe el enlace como lo espera la ficha del trabajo', () => {
+    expect(enlaceDelFoco('w1', 'tarea', 't1')).toBe('/trabajos/w1?tarea=t1')
+    expect(enlaceDelFoco('w1', 'reunion', 'r1')).toBe('/trabajos/w1?reunion=r1')
+    expect(enlaceDelFoco('w1', 'hito', 'h1')).toBe('/trabajos/w1?hito=h1')
+  })
+
+  it('ida y vuelta: lo que escribe, `leerFoco` lo lee', () => {
+    // Es el contrato entero en una linea: quien escribe el enlace (el panel,
+    // el calendario, el .ics) y quien lo lee (la ficha) no pueden separarse.
+    const enlace = enlaceDelFoco('w1', 'documento', 'd1')
+    expect(leerFoco(enlace.slice(enlace.indexOf('?'))).documento).toBe('d1')
   })
 })
 

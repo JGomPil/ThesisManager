@@ -53,6 +53,20 @@ export function leerFoco(search: string): Foco {
 }
 
 /**
+ * El enlace a una cosa concreta de la ficha de un trabajo.
+ *
+ * ES EL GEMELO DE `app.enlace_del_aviso`, y existe por la misma razón que
+ * aquella: el nombre del parámetro escrito a mano en cada sitio es el nombre
+ * que un día alguien escribe mal, y un enlace mal escrito no da ningún error.
+ * Lo usan la campana —por el enlace que escribe la base—, el panel y el
+ * calendario, que son los otros tres sitios de la aplicación donde se señala
+ * una cosa y hay que poder llegar a ella.
+ */
+export function enlaceDelFoco(trabajoId: string, clave: ClaveDeFoco, id: string): string {
+  return `/trabajos/${trabajoId}?${clave}=${id}`
+}
+
+/**
  * Qué TARJETA del tablero hay que abrir para enseñar la tarea `id`.
  *
  * Un punto de una lista de comprobación es una fila de `tasks` con

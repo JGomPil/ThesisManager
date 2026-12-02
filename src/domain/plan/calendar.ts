@@ -2,6 +2,7 @@ import {
   addDays, eachDayOfInterval, endOfMonth, endOfWeek, format, parseISO,
   startOfMonth, startOfWeek,
 } from 'date-fns'
+import { enlaceDelFoco } from '@/domain/avisos/foco'
 
 /**
  * Eventos del calendario.
@@ -76,7 +77,13 @@ export function collectEvents(input: {
       at: null,
       minutes: null,
       location: null,
-      href: `/trabajos/${t.work_id}`,
+      // EL EVENTO LLEVA A SU TAREA, no a la cabecera del trabajo (0037). Pinchar
+      // «Redactar el capítulo 3» el 14 de diciembre y aterrizar arriba de la
+      // ficha, con esa tarjeta en cualquier parte de un tablero de cinco
+      // columnas, es el mismo fallo que tenían los avisos de la campana. Vale
+      // también para el `.ics`: su propiedad `URL:` sale de aquí, así que el
+      // evento del calendario del móvil lleva al mismo sitio.
+      href: enlaceDelFoco(t.work_id, 'tarea', t.id),
       done: t.status === 'COMPLETADA',
     }
     // El inicio y el vencimiento son dos eventos distintos: ver solo el segundo
@@ -103,7 +110,9 @@ export function collectEvents(input: {
       minutes: m.duration_min ?? null,
       location: m.location ?? null,
       done: false,
-      href: `/trabajos/${m.work_id}`,
+      // La reunión abre su ACTA: la hora, el enlace de la videollamada y los
+      // acuerdos viven ahí dentro, no en la ficha del trabajo.
+      href: enlaceDelFoco(m.work_id, 'reunion', m.id),
     })
   }
 
@@ -120,7 +129,7 @@ export function collectEvents(input: {
       minutes: null,
       location: null,
       done: h.is_met,
-      href: `/trabajos/${h.work_id}`,
+      href: enlaceDelFoco(h.work_id, 'hito', h.id),
     })
   }
 

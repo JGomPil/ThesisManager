@@ -20,6 +20,22 @@ describe('collectEvents', () => {
     expect(e[0]!.kind).toBe('TASK_DUE')
   })
 
+  it('cada evento lleva A SU COSA, no a la cabecera del trabajo', () => {
+    // Pinchar «Redactar» el 20 de abril y aterrizar arriba de la ficha del
+    // trabajo, con esa tarjeta en cualquier parte del tablero, era el mismo
+    // fallo que tenian los avisos de la campana. Vale tambien para el `.ics`:
+    // su propiedad `URL:` sale de este mismo `href`.
+    const e = collectEvents({
+      tasks: [tarea],
+      meetings: [{ id: 'R1', title: 'Seguimiento', work_id: 'W1', scheduled_at: '2027-04-10T10:00:00Z' }],
+      milestones: [{ id: 'H1', name: 'Depósito', work_id: 'W1', due_date: '2027-05-01', is_met: false }],
+    })
+    expect(e.find((x) => x.kind === 'TASK_DUE')!.href).toBe('/trabajos/W1?tarea=T1')
+    expect(e.find((x) => x.kind === 'TASK_START')!.href).toBe('/trabajos/W1?tarea=T1')
+    expect(e.find((x) => x.kind === 'MEETING')!.href).toBe('/trabajos/W1?reunion=R1')
+    expect(e.find((x) => x.kind === 'MILESTONE')!.href).toBe('/trabajos/W1?hito=H1')
+  })
+
   it('marca como hecho lo completado y lo cumplido', () => {
     const e = collectEvents({
       tasks: [{ ...tarea, status: 'COMPLETADA' }],

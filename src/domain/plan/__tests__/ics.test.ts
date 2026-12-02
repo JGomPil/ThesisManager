@@ -8,7 +8,7 @@ const O = { ahora: AHORA, baseUrl: 'https://jgompil.github.io/ThesisManager/', n
 const vencimiento: CalendarEvent = {
   id: 'abc-fin', day: '2026-12-15', kind: 'TASK_DUE', title: 'Entregar el borrador',
   workId: 'w1', workTitle: 'TFM de Ana', time: null, at: null, minutes: null, location: null,
-  done: false, href: '/trabajos/w1',
+  done: false, href: '/trabajos/w1?tarea=t1',
 }
 const reunion: CalendarEvent = {
   id: 'r1', day: '2026-12-16', kind: 'MEETING', title: 'Seguimiento',
@@ -73,7 +73,12 @@ describe('construirIcs', () => {
 
   it('el enlace apunta a la aplicación publicada, sin barra doble', () => {
     const ics = construirIcs([vencimiento], O)
-    expect(ics).toContain('URL:https://jgompil.github.io/ThesisManager/trabajos/w1')
+    // CON EL PARAMETRO DEL FOCO: el evento del calendario del telefono lleva
+    // a la tarea, igual que la fila del panel y el aviso de la campana. Y el
+    // `?` y el `=` no se escapan, que en una propiedad URL seria un enlace
+    // roto; `escaparTexto` solo toca la barra, el punto y coma, la coma y el
+    // salto de linea.
+    expect(ics).toContain('URL:https://jgompil.github.io/ThesisManager/trabajos/w1?tarea=t1')
     expect(ics).not.toContain('ThesisManager//trabajos')
   })
 
