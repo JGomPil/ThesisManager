@@ -1,0 +1,5 @@
+Marca de actividad del repositorio.
+Evita que GitHub desactive los workflows programados por inactividad.
+Ver .github/workflows/repo-activity.yml y FREE_TIER.md seccion 5.1
+
+Ultima actualizacion: 2026-12-04T06:44:23Z
