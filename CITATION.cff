@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: >-
+  Thesis Manager — plataforma de gestión y supervisión de trabajos
+  académicos
+message: >-
+  Si utiliza esta plataforma o su código, cítela con los datos
+  siguientes.
+type: software
+authors:
+  - family-names: Gómez Pilar
+    given-names: Javier
+    orcid: https://orcid.org/0000-0001-7882-7890
+    affiliation: >-
+      Grupo de Ingeniería Biomédica, Universidad de Valladolid
+repository-code: https://github.com/JGomPil/ThesisManager
+url: https://jgompil.github.io/ThesisManager/
+abstract: >-
+  Plataforma web para la gestión y supervisión de Trabajos Fin de
+  Grado, Trabajos Fin de Máster, tesis doctorales y de la Academia de
+  Alumnos Internos del Grupo de Ingeniería Biomédica de la
+  Universidad de Valladolid. Los tipos de trabajo son un catálogo
+  configurable y no una lista fija: cada uno trae sus propias reglas
+  de duración, defensa, depósito y plantilla de tareas. Los permisos
+  se definen por trabajo, de modo que la misma persona puede dirigir
+  un TFG, codirigir un TFM y ser doctorando de su propia tesis.
+  Construida con React, TypeScript y PostgreSQL con seguridad a nivel
+  de fila, y verificada con 189 pruebas de seguridad y 248 pruebas
+  unitarias.
+keywords:
+  - supervisión académica
+  - trabajos fin de grado
+  - tesis doctorales
+  - gestión docente
+  - seguridad a nivel de fila
+license: MIT
