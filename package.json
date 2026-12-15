@@ -10,6 +10,7 @@
     "postbuild": "cp dist/index.html dist/404.html && touch dist/.nojekyll",
     "preview": "vite preview",
     "typecheck": "tsc -b --force",
+    "verificar": "npm run typecheck && npm run lint && npm test && npm run check:pure && npm run check:wrap && npm run check:shell && npm run check:grids && npm run check:embeds && npm run check:columnas && npm run build && npm run check:tones && npm run check:pwa && npm run check:secrets",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:rls": "./scripts/test-rls.sh",

@@ -340,7 +340,7 @@ JOSS pide ~1000 palabras: se queda el **Summary** (el abstract, ampliado a dos p
 **Statement of need** (§1 recortado a los tres primeros párrafos y el de los roles solapados), una
 mención de §2.3 y las referencias. Fuera: §2.2 entero, §3 y §4. A cambio exige cosas que el
 repositorio **ya cumple**: licencia abierta, documentación de instalación, pruebas automáticas y
-guía de contribución ⟦PENDIENTE: `CONTRIBUTING.md`, que no existe⟧.
+y guía de contribución (`CONTRIBUTING.md`, escrita ya con esto en mente).
 
 ## Lo que hay que hacer antes de enviar, en orden
 
