@@ -148,14 +148,12 @@ const lista = (items) => items.map((t) => new Paragraph({
 const cuerpo = [];
 const add = (...xs) => xs.flat().forEach((x) => cuerpo.push(x));
 
-// Portada
+const TITULO = 'When the Work Actually Happens: The Rhythm of Final-Year Project '
+             + 'Supervision, and the Limits of Satisfaction Questionnaires';
+
 add(new Paragraph({
   alignment: AlignmentType.CENTER, spacing: { after: 240, line: 300 },
-  children: [new TextRun({
-    text: 'Supervision Is a Relation, Not a Role: Design and Multiyear Evaluation '
-        + 'of a Zero-Cost Platform for Undergraduate, Master’s, and Doctoral Projects',
-    font: 'Times New Roman', size: 32, bold: true,
-  })],
+  children: [new TextRun({ text: TITULO, font: 'Times New Roman', size: 32, bold: true })],
 }));
 add(new Paragraph({
   alignment: AlignmentType.CENTER, spacing: { after: 60, line: 240 },
@@ -176,36 +174,39 @@ add(new Paragraph({
     { size: 18 }),
 }));
 
-// Resumen estructurado
+// --- Resumen estructurado
 add(h1('Abstract'));
 add(p('⟦IEEE Transactions on Education exige resumen estructurado; comprobar los epígrafes exactos '
     + 'en la guía de autores vigente antes de enviar.⟧', { spacing: SENCILLO, sangria: false }));
-const resumen = [
-  ['Contribution', 'This paper presents and evaluates a supervision platform whose authorization '
-    + 'model attaches every permission to the relation between a person and a project rather than '
-    + 'to a global role, and reports a multiyear study that pairs, within the same projects, what '
-    + 'participants perceived about the platform with what objectively happened to their work. '
-    + 'The study also contributes an event-level description of how the expected completion date '
-    + 'of student projects actually evolves, a trajectory that conventional records cannot '
-    + 'reconstruct.'],
+[
+  ['Contribution', 'When the submission date of a student project is fixed by the institution, '
+    + 'what varies between projects is not how long they take but where in that time the work '
+    + 'sits. This paper reports the first event-level description of that rhythm, measured '
+    + 'project by project from the timestamps left by an instrumented supervision platform, and '
+    + 'tests whether participants’ perception of the platform corresponds to it. It also '
+    + 'documents, with data, why two outcome measures in routine use — the grade and the '
+    + 'number of days of delay — are unusable in this setting.'],
   ['Background', 'Research groups supervise undergraduate final-year projects, master’s '
     + 'theses, and doctoral theses concurrently, and the same person is routinely a supervisor in '
-    + 'one project and a student in another. Published platforms for managing such projects assume '
-    + 'global roles and are evaluated with acceptance questionnaires shortly after deployment.'],
-  ['Research questions', 'RQ1: How does a delay develop — when does the expected end date '
-    + 'first move, how often does it move, and does that anticipate the outcome? RQ2: How do '
-    + 'students and supervisors rate usability and perceived usefulness, and do the roles differ? '
-    + 'RQ3 (primary): Do perception and process agree within the same projects? RQ4 (secondary): '
-    + 'How do outcomes compare with pre-platform cohorts of the same group?'],
-  ['Methodology', 'Observational cohort study in one research group over three academic years, '
-    + 'with a within-cohort analysis of event-level process data and a secondary historical '
-    + 'comparison. Timeliness is derived from the platform’s own change history rather than '
-    + 'from its current state. Perception is measured at project closure with the System Usability '
-    + 'Scale and five usefulness items derived from UTAUT. Six hypotheses and the complete analysis '
-    + 'plan were fixed and published in a public repository before the first response existed.'],
+    + 'one project and a student in another. Platforms for managing such projects assume global '
+    + 'roles and are evaluated with acceptance questionnaires administered shortly after '
+    + 'deployment; their effect on the process they manage is rarely measured at all.'],
+  ['Research questions', 'RQ1: How is recorded supervision activity distributed over the life of '
+    + 'a project, and does the distribution differ where the deadline is imposed by the '
+    + 'institution and where it is not? RQ2: Does that rhythm distinguish projects defended in '
+    + 'the ordinary examination call from those defended in the resit call or not defended? RQ3: '
+    + 'How do students and supervisors rate usability and perceived usefulness, and do the roles '
+    + 'differ? RQ4 (primary): Do perception and process agree within the same projects?'],
+  ['Methodology', 'Observational cohort study in one research group over three academic years. '
+    + 'For every project, each recorded trace — a completed task, a submitted version, a '
+    + 'comment — is placed in the life of the project as a fraction between 0 and 1, and '
+    + 'their mean is the centre of gravity of the work. Perception is measured at project closure '
+    + 'with the System Usability Scale and five usefulness items derived from UTAUT. Five '
+    + 'hypotheses and the complete analysis plan, including the inclusion rule and what would '
+    + 'falsify the primary hypothesis, were fixed and published in a public repository before the '
+    + 'first response existed.'],
   ['Findings', '⟦R1: tres o cuatro frases, una por pregunta, escritas al final⟧'],
-];
-resumen.forEach(([k, v]) => add(new Paragraph({
+].forEach(([k, v]) => add(new Paragraph({
   spacing: { line: 300, after: 120 }, alignment: AlignmentType.JUSTIFIED,
   children: [new TextRun({ text: `${k}—`, font: 'Times New Roman', size: 22, italics: true }),
              ...trozos(v, { size: 22 })],
@@ -213,386 +214,425 @@ resumen.forEach(([k, v]) => add(new Paragraph({
 add(new Paragraph({
   spacing: { line: 300, after: 240 }, alignment: AlignmentType.JUSTIFIED,
   children: [new TextRun({ text: 'Index Terms—', font: 'Times New Roman', size: 22, italics: true }),
-             new TextRun({ text: 'Academic supervision, capstone projects, doctoral education, '
-               + 'educational technology, final year projects, learning analytics, open-source '
-               + 'software, usability.', font: 'Times New Roman', size: 22 })],
+             new TextRun({ text: 'Academic procrastination, academic supervision, capstone '
+               + 'projects, doctoral education, educational technology, final year projects, '
+               + 'learning analytics, usability.', font: 'Times New Roman', size: 22 })],
 }));
 
-// I. INTRODUCTION
+// --- I. INTRODUCTION
 add(h1('I. Introduction'));
 add(p('Supervising academic projects is teaching work for which nobody is allocated time. In a '
   + 'single term one supervisor in an experimental research group may carry four undergraduate '
-  + 'projects with June deadlines, two master’s theses with a deposit date, and a doctoral '
-  + 'candidate in her third year. The state of each lives in a mixture of email threads, a shared '
+  + 'projects due in June, two master’s theses with a deposit date, and a doctoral candidate '
+  + 'in her third year. The state of each lives in a mixture of email threads, a shared '
   + 'spreadsheet, and memory.', { sangria: false }));
-add(p('Two consequences are familiar. The first is coordination: deadlines noticed late, '
-  + 'agreements nobody recorded, uncertainty about which version of a document is current. The '
-  + 'second is less visible while it is happening and is the one that motivated this work: the '
-  + 'group accumulates no memory of its own supervision. Two years after a project ends, nobody '
-  + 'can answer how long these projects normally take, how often the expected end date moved and '
-  + 'by how much, or why a particular student stopped coming. The data were not lost; they were '
-  + 'never written down. A record that keeps only the current state of each project answers '
-  + '"where are we now" and destroys the answer to "how did we get here" every time it is updated.'));
-add(p('A third problem is specific to research groups. Academic relationships there are neither '
-  + 'mutually exclusive nor global: a postdoctoral researcher co-supervises a master’s thesis '
-  + 'while finishing her own doctorate; a doctoral candidate tutors an undergraduate project. '
-  + 'Software that treats "role" as a property of a person must then either grant that person the '
-  + 'union of all privileges — so the doctoral candidate can read supervision notes written '
-  + 'about her peers — or require two accounts for one human being. Both are observed in '
-  + 'practice, and both are the same modeling error.'));
+add(p('Every supervisor believes they know how this goes: nothing happens for months, and then '
+  + 'everything happens at once. Nobody has measured it. The reason is not lack of interest but '
+  + 'lack of a record: a system that stores the current state of each project answers "where are '
+  + 'we now" and destroys the answer to "how did we get here" every time it is updated. The '
+  + 'moment at which something happened cannot be recovered afterwards — either it was '
+  + 'written down as it happened, or it is gone — and conventional academic management '
+  + 'systems do not write it down.'));
+add(p('A second problem is specific to research groups and shaped the design of the platform '
+  + 'reported here. Academic relationships there are neither mutually exclusive nor global: a '
+  + 'postdoctoral researcher co-supervises a master’s thesis while finishing her own '
+  + 'doctorate; a doctoral candidate tutors an undergraduate project. Software that treats "role" '
+  + 'as a property of a person must then either grant that person the union of all privileges '
+  + '— so the doctoral candidate can read supervision notes written about her peers — '
+  + 'or require two accounts for one human being. Both are observed in practice, and both are the '
+  + 'same modeling error.'));
 
-add(h2('A. Contribution'));
-add(p('This paper makes three contributions.', { sangria: false }));
+add(h2('A. Two measures that do not work here, and why that matters'));
+add(p('Studies of educational tools routinely use two outcome measures: the grade, and some '
+  + 'measure of delay. In the setting studied here neither can be used, and the reasons are worth '
+  + 'stating because they are not peculiar to this group.', { sangria: false }));
+add(p('The grade does not vary. In this degree almost every final-year project is awarded the top '
+  + 'mark ⟦R2: la distribución exacta, que se informa en §V-B⟧. A variable with a degenerate '
+  + 'distribution cannot measure the effectiveness of anything: it produces a confident "no '
+  + 'significant difference" that means only that there was nothing to differ. The grade is '
+  + 'reported here as a descriptive result and used in no test.'));
+add(p('Delay, measured in days, does not vary either, because the submission date is not the '
+  + 'student’s to choose: it is set by the examination calendar. Delay in this setting is '
+  + 'not continuous but categorical — a project is defended in the ordinary call, in the '
+  + 'resit call, or not at all — and that is how it is measured here.'));
+add(p('What does vary, and varies a great deal, is **when the work happens inside the fixed '
+  + 'window**. That is the object of this study.'));
+
+add(h2('B. Contribution'));
+add(p('This paper makes four contributions.', { sangria: false }));
 add(lista([
-  '1)\tA design principle with a pedagogical justification rather than a merely technical one: '
-  + 'authorization that follows the relation between a person and a project. Section III-A argues '
-  + 'that this is a claim about how supervision works, and shows what it makes possible that a '
-  + 'global-role model does not.',
-  '2)\tAn instrumented deployment: a platform that records the history of the process it manages '
-  + 'and not only its current state, so that its own effectiveness can be questioned afterwards. '
-  + 'The decision is cheap on the day it is taken and cannot be taken retroactively.',
-  '3)\tEvidence of a kind that is rarely available: a multiyear study that relates, within the '
-  + 'same projects, perceived usefulness and objective process outcomes, with six hypotheses and '
-  + 'the full analysis plan pre-specified in a public repository before any response existed.',
+  '1)\tAn event-level description of the rhythm of supervised project work: for each project, '
+  + 'where in its life the recorded work sits. To the author’s knowledge this has not been '
+  + 'reported before, because it requires a record that timestamps events as they happen rather '
+  + 'than storing the current state.',
+  '2)\tA test of whether that rhythm distinguishes projects that are defended in the ordinary '
+  + 'examination call from those that are not — that is, whether a signal observable in '
+  + 'January says anything about an outcome decided in June.',
+  '3)\tA test of whether what participants say about the platform corresponds to what the record '
+  + 'shows about their projects. This is rarely possible: whoever administers the questionnaire '
+  + 'seldom holds the process data, and whoever holds the process data seldom administers a '
+  + 'questionnaire.',
+  '4)\tA design principle, with its justification: authorization that follows the relation '
+  + 'between a person and a project rather than a global role, together with a demonstration that '
+  + 'recording the process costs almost nothing on the day it is decided and cannot be decided '
+  + 'retroactively.',
 ]));
 add(p('The platform is open source under the MIT license, deployable at zero marginal cost, and '
-  + 'archived in a public repository with a persistent identifier ⟦DOI de Zenodo⟧. This paper is '
-  + 'therefore about the design decisions and their evaluation, not about the software as an '
-  + 'artifact.'));
+  + 'archived with a persistent identifier ⟦DOI de Zenodo⟧, so that what is described here can be '
+  + 'reused rather than merely read.'));
 
-add(h2('B. Research questions and hypotheses'));
-add(p('RQ1 (how a delay develops). Not how large the delay is, but how it arrives: when the '
-  + 'expected end date first moves, how many times it moves, and whether that anticipates the '
-  + 'outcome.', { sangria: false }));
-add(p('RQ2 (perception). How do students and supervisors rate the usability and the perceived '
-  + 'usefulness of the platform, and do the two roles differ?'));
-add(p('RQ3 (the bridge, and the primary question). Do perception and process agree? Are the '
-  + 'projects whose participants perceive more usefulness also the ones that slip less and finish '
-  + 'more often?'));
-add(p('RQ4 (secondary). How do outcome and timeliness compare with pre-platform cohorts of the '
-  + 'same group and the same project types?'));
-add(p('RQ3 is the question this study exists for. Studies measuring the usability of an '
-  + 'educational tool are numerous, and so are studies reporting completion rates; what is seldom '
-  + 'possible is to cross the two on the same projects, because whoever administers the '
-  + 'questionnaire rarely holds the process data and whoever holds the process data rarely '
-  + 'administers a questionnaire. Here both come from the same database, project by project. A '
-  + 'negative answer would be the more consequential one: it would question the widespread '
-  + 'practice of evaluating educational tools with satisfaction questionnaires alone.'));
-add(p('Table I states the six hypotheses, each with the test that will decide it. They were '
-  + 'written before any data existed, and the pre-specified interpretation of H5 — including '
-  + 'what would falsify it — is stated there rather than chosen afterwards.'));
+add(h2('C. Research questions and hypotheses'));
+add(p('RQ1 (the rhythm). How is recorded supervision activity distributed over the life of a '
+  + 'project, and is the distribution different where the deadline is imposed by the institution '
+  + 'and where there is none?', { sangria: false }));
+add(p('RQ2 (the outcome that exists here). Does the rhythm distinguish projects defended in the '
+  + 'ordinary call from those defended in the resit call or not defended?'));
+add(p('RQ3 (perception). How do students and supervisors rate usability and perceived usefulness, '
+  + 'and do the two roles differ?'));
+add(p('RQ4 (the bridge, and the primary question). Do perception and process agree?'));
+add(p('RQ4 is the question the study exists for. A negative answer would be the more consequential '
+  + 'one: it would mean that a satisfaction questionnaire — the instrument with which most '
+  + 'educational tools are evaluated — can report success while the process it was meant to '
+  + 'improve is unchanged. For that reason the prediction is stated in the negative and in '
+  + 'advance: predicting a dissociation before seeing the data is what makes the result worth '
+  + 'anything, whereas finding one afterwards and presenting it as a discovery would be the '
+  + 'reporting of a coincidence.'));
+add(p('Table I states the five hypotheses with the test that decides each, as they were published '
+  + 'before any data existed.'));
 add(tabla('I', 'Hypotheses and pre-specified tests',
   ['', 'Prediction', 'Test', 'Effect size'],
   [
-    ['H1', 'Among projects whose expected end date moved, the first move occurs before the midpoint '
-      + 'of the originally planned duration', 'One-sample Wilcoxon of the relative position against 0.5',
+    ['H1', 'The centre of gravity of the recorded work is above 0.50, i.e. work accumulates in the '
+      + 'second half of the available time', 'One-sample Wilcoxon against 0.50',
       'r; median with CI'],
-    ['H2a', 'The number of postponements is positively associated with total slippage',
-      'Spearman', 'ρ with bootstrap CI'],
-    ['H2b', 'Projects postponed twice or more end in non-completion more often',
-      'Fisher exact test on a 2×2 table', 'Cramér V; risk ratio'],
+    ['H1b', 'Exploratory: the concentration is stronger where the deadline is imposed '
+      + '(undergraduate, master’s) than where there is none (doctoral)',
+      'Mann–Whitney between deadline regimes', 'r with CI'],
+    ['H2', 'Projects defended in the ordinary call have an earlier centre of gravity than those '
+      + 'defended in the resit call or not defended',
+      'Kruskal–Wallis across the three groups; pairwise with Holm',
+      'ε²; r per pair'],
     ['H3', 'Mean SUS is at or above the published benchmark of 68',
       'One-sample test against 68', 'd; 95% CI of the mean'],
     ['H4', 'Supervisors report higher perceived usefulness than students',
-      'Mann–Whitney; then item by item with Holm correction', 'r'],
-    ['H5', 'Perceived usefulness and objective timeliness do NOT reach a moderate association '
-      + '(|ρ| < 0.30). Pre-specified reading: if the CI excludes ρ = 0.50, satisfaction '
-      + 'does not substitute for process measurement; if a moderate association appears, H5 is '
-      + 'falsified and the paper says so',
-      'Spearman at project level, bootstrap CI', 'ρ; counts in the four quadrants of Fig. 5'],
-    ['H6', 'Exploratory: projects in the top tertile of use intensity slip less than those in the '
-      + 'bottom tertile', 'Kruskal–Wallis by tertile', 'ε²'],
+      'Mann–Whitney; then item by item with Holm', 'r'],
+    ['H5', 'PRIMARY. Perceived usefulness and the centre of gravity do NOT reach a moderate '
+      + 'association (|ρ| < 0.30). Pre-specified reading: if the CI excludes ρ = 0.50, '
+      + 'satisfaction does not substitute for process measurement; if a moderate association '
+      + 'appears, H5 is falsified and the paper says so',
+      'Spearman at project level with bootstrap CI; perceived usefulness by examination call',
+      'ρ; counts in the four quadrants of Fig. 5'],
   ],
   [700, 3900, 2900, 1700]));
 
-// II. BACKGROUND
+// --- II. BACKGROUND
 add(h1('II. Background'));
-add(h2('A. Supervision as a teaching activity'));
-add(p('⟦PENDIENTE: dos o tres párrafos con 3–5 referencias de docencia. Qué buscar: (a) la '
-  + 'supervisión de trabajos de fin de grado y de tesis como actividad docente y su carga, (b) '
-  + 'abandono y demora en estudios de doctorado, (c) trabajos que midan plazos y desenlaces. El '
-  + 'hueco que hay que dejar señalado al final: casi todo lo publicado mide percepción, en un '
-  + 'momento, y no proceso a lo largo del tiempo.⟧', { sangria: false }));
-
-add(h2('B. Platforms for managing student projects, and the global-role assumption'));
+add(h2('A. When students work, and why it is hard to know'));
+add(p('⟦PENDIENTE: dos o tres párrafos con 4–6 referencias, y ahora la búsqueda es fácil porque '
+  + 'hay literatura abundante. Qué buscar: (a) procrastinación académica y su relación con el '
+  + 'rendimiento (Steel 2007 es la revisión canónica; Kim & Seo 2015 el metaanálisis); (b) '
+  + 'estudios con datos de registro —learning analytics— sobre CUÁNDO se trabaja: entregas en '
+  + 'aulas virtuales, patrones de última hora; (c) la crítica de que esos estudios se hacen casi '
+  + 'siempre sobre tareas semanales de una asignatura y no sobre un trabajo largo con una sola '
+  + 'entrega. El hueco que hay que dejar señalado: de los TFG y las tesis, que duran un curso o '
+  + 'tres años, no hay datos de ritmo porque no hay registro.⟧', { sangria: false }));
+add(h2('B. Platforms for managing student projects'));
 add(p('Systems for managing final-year projects and theses have been described repeatedly over '
   + 'the last fifteen years [6]–[10]. They converge on a common shape: an institutional '
   + 'deployment, and an authorization model based on global roles — typically student, '
-  + 'supervisor, panel member, and administrator — each with a fixed set of functions. Their '
-  + 'reported evaluations concentrate on acceptance and perceived usefulness of a prototype '
+  + 'supervisor, panel member, and administrator — each with a fixed set of functions. '
+  + 'Their reported evaluations concentrate on acceptance and perceived usefulness of a prototype '
   + 'shortly after deployment, and the published descriptions do not address the case of one '
   + 'person holding several of those roles at once.', { sangria: false }));
 add(p('Two further gaps matter here. Replication cost is rarely discussed, although it is the '
   + 'actual adoption barrier for a group without funding or technical support. And these systems '
   + 'are evaluated as systems — is it usable, is it accepted — rather than as '
-  + 'interventions in a process whose outcomes could be measured. The present study is designed '
-  + 'around that second gap.'));
-
+  + 'instruments that could say something about the process they manage. The present study is '
+  + 'designed around that second gap.'));
 add(h2('C. Measuring usability and perceived usefulness'));
-add(p('The System Usability Scale (SUS) [1] is a ten-item questionnaire with alternating polarity, '
-  + 'scored from 0 to 100, whose interpretation is supported by large normative samples: a mean of '
-  + '68 is the conventional reference point, and adjective anchors have been derived empirically '
-  + '[2]. Its psychometric behavior has been reviewed extensively [4], [5]. Perceived usefulness '
-  + 'is measured here with five items adapted from the Unified Theory of Acceptance and Use of '
-  + 'Technology [3], worded separately for each role, because what a supervisor and a student find '
-  + 'useful in a supervision platform is not the same thing.', { sangria: false }));
+add(p('The System Usability Scale (SUS) [1] is a ten-item questionnaire with alternating '
+  + 'polarity, scored from 0 to 100, whose interpretation is supported by large normative '
+  + 'samples: a mean of 68 is the conventional reference point, and adjective anchors have been '
+  + 'derived empirically [2]. Its psychometric behavior has been reviewed extensively [4], [5]. '
+  + 'Perceived usefulness is measured with five items adapted from the Unified Theory of '
+  + 'Acceptance and Use of Technology [3], worded separately for each role, because what a '
+  + 'supervisor and a student find useful in a supervision platform is not the same thing.',
+  { sangria: false }));
 
-// III. THE INTERVENTION
-add(h1('III. Design of the intervention'));
-add(h2('A. Principle 1: authorization follows the relation, not the person'));
+// --- III. THE INTERVENTION
+add(h1('III. The platform, and the three decisions that made the study possible'));
+add(h2('A. Authorization follows the relation, not the person'));
 add(p('There is no global role in the platform. Participation is a record relating a person, a '
   + 'project, and an academic function, with its own start and end dates, and every authorization '
   + 'question is asked of that relation. A person’s capabilities in a project are the union '
   + 'of her active functions in that project, with per-record exceptions.', { sangria: false }));
-add(p('The pedagogical content of the decision is easiest to see in an example (Fig. 1). Suppose M. '
+add(p('The content of the decision is easiest to see in an example (Fig. 1). Suppose M. '
   + 'supervises undergraduate project P1, co-supervises master’s thesis P2, and is the '
   + 'doctoral candidate of thesis P3. In P1 she may edit the plan, record meetings, and read '
-  + 'private supervision notes. In P2 the same, unless the principal supervisor restricted her. In '
-  + 'P3 she may write her own tasks, convene meetings, and write the academic content of her own '
-  + 'thesis — and she may not alter its status, its official dates, or her supervisors’ '
-  + 'judgment of her progress, nor read anything belonging to anyone else in P1 or P2. None of '
-  + 'this is a special case: it is the same rules applied to different records.'));
+  + 'private supervision notes. In P2 the same, unless the principal supervisor restricted her. '
+  + 'In P3 she may write her own tasks, convene meetings, and write the academic content of her '
+  + 'own thesis — and she may not alter its status, its official dates, or her '
+  + 'supervisors’ judgment of her progress, nor read anything belonging to anyone else in P1 '
+  + 'or P2. None of this is a special case: it is the same rules applied to different records.'));
 add(figura('figura-1-permisos.png', 742,
   'Fig. 1. Authorization follows the relation. The same account holds three academic functions at '
   + 'once, and each resolves to a different set of capabilities: a co-supervisor differs from the '
   + 'principal supervisor in exactly one of them, and the student has genuine write access to her '
-  + 'own planning and to the academic content of her thesis, and none to its official record. No '
-  + 'case shown is a special case in the system.'));
-add(p('Three consequences make this a design principle worth reporting rather than a schema '
-  + 'detail. A change of supervisor is recorded rather than overwritten, because participation has '
-  + 'dates, so the question "who was supervising when this went wrong?" has an answer. A person '
+  + 'own planning and to the academic content of her thesis, and none to its official record.'));
+add(p('Three consequences make this worth reporting rather than a schema detail. A change of '
+  + 'supervisor is recorded rather than overwritten, because participation has dates. A person '
   + 'who leaves the group loses access to the projects she left and keeps the record of having '
-  + 'been in them, which is what supervision actually requires and what a global role expresses '
-  + 'badly. And the model degrades honestly: someone with no participation in a project sees '
-  + 'nothing, with no special-case code to audit.'));
+  + 'been in them, which is what supervision requires and what a global role expresses badly. And '
+  + 'the model degrades honestly: someone with no participation in a project sees nothing, with '
+  + 'no special-case code to audit.'));
 
-add(h2('B. Principle 2: what is promised is what is enforced'));
-add(p('A platform that tells a student "your supervisor cannot see this" makes a claim the student '
-  + 'cannot verify. The design treats such claims as testable propositions.', { sangria: false }));
-add(p('All application code is public and runs in the user’s browser with a public key, so no '
-  + 'authorization decision can be taken there: hiding a control is usability, never protection. '
-  + 'Every access rule is therefore a row-level security policy in the database, and the '
+add(h2('B. What is promised is what is enforced'));
+add(p('A platform that tells a student "your supervisor cannot see this" makes a claim the '
+  + 'student cannot verify. The design treats such claims as testable propositions, which matters '
+  + 'to this study and not only to the engineering: Section IV asks participants to rate a tool '
+  + 'whose privacy behavior they were told about, and if those statements were not true the '
+  + 'measurement would be of something else.', { sangria: false }));
+add(p('All application code is public and runs in the user’s browser with a public key, so '
+  + 'no authorization decision can be taken there: hiding a control is usability, never '
+  + 'protection. Every access rule is a row-level security policy in the database, and the '
   + 'repository contains 244 labeled assertions, executed against a disposable database on every '
   + 'deployment, each of which assumes an identity and then asserts what that person can and '
-  + 'cannot read or write. A live installation can be checked with a single query returning 32 '
-  + 'pass/fail rows.'));
-add(p('The rule that best illustrates the approach is the one deliberate asymmetry in the system: '
-  + 'a supervisor can see when each of her active students last used the platform, an '
-  + 'administrator can see this for anyone in the group, and a student cannot see it for her '
-  + 'supervisor. Implementing it required storing that timestamp in a separate table rather than '
-  + 'as a column of the profile, because row-level security filters rows and not columns while a '
-  + 'student may legitimately read her supervisor’s profile.'));
-add(p('This matters to the evaluation and not only to the engineering. Section IV asks '
-  + 'participants to rate a tool whose privacy behavior they were told about; if those statements '
-  + 'were not true, the measurement would be of something else.'));
+  + 'cannot read or write. A live installation can be checked with one query returning 32 '
+  + 'pass/fail rows. The one deliberate asymmetry in the system illustrates the approach: a '
+  + 'supervisor can see when each of her active students last used the platform, an administrator '
+  + 'can see this for anyone, and a student cannot see it for her supervisor.'));
 
-add(h2('C. Principle 3: record the process so that it can be questioned later'));
-add(p('Three decisions turn the platform into an instrument on the process it supports (Fig. 2).',
-  { sangria: false }));
-add(p('First, the history of each project. A conventional schema stores current state, so moving '
-  + 'an expected end date from June to September erases June. Here a trigger writes one record per '
-  + 'change of state, expected date, actual end, defense date, and progress, storing states by '
-  + 'immutable code rather than by editable name. This is the only defect of such a system that '
-  + 'cannot be repaired later: a missing column can be added and populated tomorrow, whereas a '
-  + 'time series that was never written cannot be reconstructed, not even from a backup. The '
-  + 'variables in Section IV-C that depend on it are marked there.'));
-add(p('Second, how and why each project ended: a closed list of eight closure reasons rather than '
-  + 'free text, which yields four unmatchable spellings of "dropped out", and a grade attached to '
-  + 'a person’s participation rather than to the project, since a project may have two '
-  + 'students.'));
-add(p('Third, an end-of-project questionnaire, described in Section IV-D, triggered by the project '
-  + 'reaching a terminal state rather than by a calendar date, so that every project is asked at '
-  + 'the same point in its own life rather than at the same point in the researcher’s.'));
+add(h2('C. The process is recorded as it happens'));
+add(p('This is the decision that made the present study possible, and the only one of the three '
+  + 'that could not have been taken later (Fig. 2). A conventional schema stores current state, '
+  + 'so moving a date erases the previous one and completing a task leaves no trace of when. Here '
+  + 'every change of state and every artifact carries a timestamp written as it happens: tasks '
+  + 'with their completion time, document versions with their submission and review times, '
+  + 'comments with their creation time, and a separate history record for every change of status '
+  + 'or date. A missing column can be added and populated tomorrow; a time series that was never '
+  + 'written cannot be reconstructed, not even from a backup.', { sangria: false }));
 add(figura('figura-2-registro.png', 470,
   'Fig. 2. The life of a project and what is recorded at each step. The top row is common to any '
   + 'supervision platform; the bottom row is what makes it possible to ask, years later, whether '
   + 'the platform helped — and it only works if it was switched on from the beginning.'));
+add(p('Two further decisions belong to the same design. How a project ended is a closed list of '
+  + 'eight reasons rather than free text, which yields four unmatchable spellings of "dropped '
+  + 'out". And the end-of-project questionnaire (Section IV-D) is triggered by the project '
+  + 'reaching a terminal state rather than by a calendar date, so that every project is asked at '
+  + 'the same point in its own life rather than at the same point in the researcher’s.'));
 
 add(h2('D. What the platform does, and what it costs'));
 add(p('Briefly, since it is not the contribution: configurable project types carrying their own '
-  + 'rules (expected duration, whether a defense or a deposit is required, how many supervisors '
-  + 'are allowed, how many students may share a project) and their own task templates; '
-  + 'participation with any number of supervisors, co-supervisors, students, and collaborators; '
-  + 'planning with tasks, dependencies, milestones, a board, and a timeline; meetings with '
-  + 'attendance, minutes, and agreements convertible into tasks; private supervision notes in a '
+  + 'rules and task templates; participation with any number of supervisors, co-supervisors, '
+  + 'students, and collaborators; planning with tasks, dependencies, milestones, a board, and a '
+  + 'timeline; meetings with attendance, minutes, and agreements; private supervision notes in a '
   + 'separate table with its own policy; deliverables with versions, review dates, and threaded '
-  + 'comments; notifications in the application and by push; and two separate progress figures '
-  + '— the supervisor’s academic judgment and the mechanical percentage of completed '
-  + 'tasks — the second of which is never presented as the first.', { sangria: false }));
+  + 'comments; notifications; and two separate progress figures — the supervisor’s '
+  + 'academic judgment and the mechanical percentage of completed tasks — the second of '
+  + 'which is never presented as the first.', { sangria: false }));
 add(p('The platform is a single-page application served as static files, talking to a managed '
   + 'PostgreSQL database over a generated interface. There is no application server to patch, '
-  + 'scale, or pay for. A group clones the repository, creates a free database project, pastes one '
-  + 'generated installation script, sets two public values, and enables static hosting. The '
-  + 'marginal cost of the deployment reported here has been zero since November 2026. For an '
-  + 'evaluation this is not a footnote: it determines who could adopt the intervention if it works.'));
+  + 'scale, or pay for: a group clones the repository, creates a free database project, pastes '
+  + 'one installation script, sets two public values, and enables static hosting. The marginal '
+  + 'cost of the deployment reported here has been zero since November 2026. For an evaluation '
+  + 'this is not a footnote: it determines who could adopt the intervention if it works.'));
 
-// IV. METHOD
+// --- IV. METHOD
 add(h1('IV. Method'));
 add(h2('A. Design'));
-add(p('Observational cohort study with two comparisons: a within-cohort analysis of event-level '
-  + 'process data, which carries RQ1, RQ3, and the exploratory H6; and a secondary historical '
-  + 'comparison against pre-platform cohorts of the same group and the same project types (RQ4). '
-  + 'It is not a trial. Randomly assigning students to supervision with or without the platform is '
-  + 'both impracticable and ethically questionable, and the paper says so rather than implying an '
-  + 'experiment.', { sangria: false }));
-add(p('The secondary comparison is reported as secondary for three stated reasons, decided in '
-  + 'advance rather than after seeing it. It rests on recall rather than record, and the variable '
-  + 'that matters most — the originally expected end date — is precisely the one that '
-  + 'was never written down for earlier cohorts, so comparing a recorded value with a '
-  + 'reconstructed one favors the present systematically. It is confounded by topic, funding, '
-  + 'people, and a pandemic. And with the available sample it has power only against very large '
-  + 'differences, which in this setting would be more suspicious than persuasive.'));
-add(p('The unit of analysis is the project for RQ1, RQ3, and RQ4, and the person for RQ2, since a '
-  + 'project with two students yields two responses. Inclusion: projects of the undergraduate, '
-  + 'master’s, and doctoral types belonging to the group, started within the study period and '
-  + 'in a terminal state at the data cutoff, not deleted. Exclusions, fixed in advance: '
-  + 'internal-student academy projects, which follow a different arrangement with no comparable '
-  + 'deadlines, and demonstration projects. A closed project with no recorded closure reason '
-  + 'enters the analysis with that value missing and is not recoded as completed by default. Data '
-  + 'cutoff: 30 September 2029, so that a full academic year is included.'));
+add(p('Observational cohort study in one research group over three academic years. It is not a '
+  + 'trial: randomly assigning students to supervision with or without the platform is both '
+  + 'impracticable and ethically questionable, and this paper says so rather than implying an '
+  + 'experiment. The analyses are within-cohort throughout, which avoids the recall problem that '
+  + 'a comparison with earlier cohorts would face — for projects supervised before the '
+  + 'platform there is, by construction, no record of when anything happened.', { sangria: false }));
+add(p('The unit of analysis is the project for RQ1, RQ2, and RQ4, and the person for RQ3, since '
+  + 'a project with two students yields two responses. Inclusion: projects of the undergraduate, '
+  + 'master’s, and doctoral types belonging to the group, started within the study period, '
+  + 'in a terminal state at the data cutoff, and not deleted. Exclusions fixed in advance: '
+  + 'internal-student academy projects, which follow a different arrangement, and demonstration '
+  + 'projects. Data cutoff: 30 September 2029, so that a full academic year is included.'));
+add(p('One further inclusion rule was fixed in advance and governs RQ1, RQ2, and RQ4: a project '
+  + 'enters those analyses only if it has at least five timestamped traces. Below that, a centre '
+  + 'of gravity is an accident of one or two events. Projects excluded by this rule are counted '
+  + 'and described separately, never dropped silently, and the proportion they represent is '
+  + 'itself reported as a result, since it measures how completely the process was recorded.'));
 add(figura('figura-3-diseno.png', 720,
   'Fig. 3. Study design and flow of projects. Boxes with a dashed outline are filled at the data '
-  + 'cutoff. Exclusions leave the cohort rather than passing through it, and every box is counted, '
-  + 'so no project is dropped silently. The timeline shows the sequence that makes '
-  + 'pre-specification verifiable: the protocol was published before the first response existed.'));
+  + 'cutoff. Exclusions leave the cohort rather than passing through it, and every box is '
+  + 'counted. The timeline shows the sequence that makes pre-specification verifiable: the '
+  + 'protocol was published before the first questionnaire response existed.'));
 
 add(h2('B. Context and participants'));
 add(p('One biomedical engineering research group at a Spanish public university, supervising '
   + 'undergraduate final-year projects, master’s theses, and doctoral theses. The platform '
-  + 'has been in production use in the group since November 2026 and is the group’s only '
-  + 'record of supervision; it was not introduced for the purpose of this study and participation '
-  + 'in the study is not a condition of using it. ⟦R2: número de personas y de trabajos por tipo y '
-  + 'curso, y la tabla de características de la muestra (Tabla III).⟧', { sangria: false }));
+  + 'has been the group’s record of supervision since November 2026; it was not introduced '
+  + 'for the purpose of this study, and taking part in the study is not a condition of using it. '
+  + '⟦R3: número de personas y de trabajos por tipo y curso (Tabla III).⟧', { sangria: false }));
 
-add(h2('C. Variables'));
-add(p('Table II lists every variable with its source. A variable not in that table does not exist '
-  + 'for this study, however obvious it may seem. The three marked with a dagger could not be '
-  + 'computed from a conventional record: they come from the change history described in Section '
-  + 'III-C, and Fig. 4 defines them.', { sangria: false }));
+add(h2('C. The rhythm, and how it is measured'));
+add(p('For each project, every recorded trace is placed in the life of the project as a fraction '
+  + 'between 0 (the start date) and 1 (the closure date). The centre of gravity is the mean of '
+  + 'those fractions: 0.5 means the work was spread evenly, and a higher value means it '
+  + 'accumulated towards the end. Fig. 4 shows the measure and the two hypotheses that rest on '
+  + 'it.', { sangria: false }));
+add(figura('figura-4-trayectoria.png', 660,
+  'Fig. 4. When the work happens, and how it is measured. Schematic. The diagonal is the '
+  + 'reference an evenly spread project would follow; the further a curve bows below it, the more '
+  + 'the work accumulated at the end. The two curves shown are the two deadline regimes compared '
+  + 'in H1b.'));
+add(p('Three classes of trace are counted, and only three: completed tasks, submitted document '
+  + 'versions, and comments. Each is written by the platform as the event happens and none can be '
+  + 'back-dated by a user. Meetings are deliberately excluded. They are recorded in this group '
+  + 'only occasionally, and a variable collected half of the time is worse than one not collected '
+  + 'at all, because it looks like data; the decision was taken before any analysis, on the '
+  + 'grounds of coverage rather than of result.'));
+add(p('Two descriptive variables accompany the centre of gravity. The share of traces in the '
+  + 'final quarter of the project shows the shape without depending on a single number. The '
+  + 'initial silence — the position of the very first trace — measures how long a '
+  + 'project runs before anything at all is recorded.'));
+add(p('What the measure is not should be stated plainly, because it bounds every conclusion '
+  + 'drawn from it. It is a measure of recorded activity, not of effort. A student who spends '
+  + 'three weeks writing without touching the platform does not appear in it. What is being '
+  + 'measured is the rhythm at which the work becomes visible within the supervision '
+  + 'relationship, which is the pertinent construct for a supervision platform, but it is not '
+  + 'time on task and is not presented as such. Relatedly, the platform does not record sessions: '
+  + 'it keeps one timestamp per person, the most recent access, with no history, a privacy '
+  + 'decision taken before this study was conceived and not reversed for it, since recording more '
+  + 'would let a supervisor reconstruct a doctoral candidate’s working hours.'));
 add(tabla('II', 'Variables and their provenance',
   ['Variable', 'Source', 'Note'],
   [
+    ['Centre of gravity †', 'Mean position of every timestamped trace',
+      'The variable of H1. Position = (trace date − start) / (closure − start)'],
+    ['Share in the final quarter †', 'Traces with position above 0.75',
+      'Descriptive; shows the shape without resting on one number'],
+    ['Initial silence †', 'Position of the first trace',
+      'How long the project runs before anything is recorded'],
+    ['Number of traces', 'Count',
+      'Inclusion rule: at least five. The proportion excluded is itself reported'],
+    ['Deadline regime', 'Project type',
+      'Imposed (undergraduate, master’s) against none (doctoral). The variable of H1b'],
+    ['Examination call', 'Defence or closure date against the academic calendar',
+      'Ordinary, resit, or not defended. This is the form delay takes when the date is fixed'],
     ['Outcome', 'Closure reason, a closed list of eight values',
       'Grouped into three, decided in advance: completed, not completed, continued elsewhere'],
-    ['Relative position of the first postponement †',
-      'Change history of the expected end date, with timestamps',
-      'The variable of H1. 0 is the first day; 1 is the original deadline; above 1 means the date '
-      + 'moved when the project was already late'],
-    ['Number of postponements †', 'Change history of the expected end date',
-      'The variable of H2, dichotomized at two before any data were seen so that the cut is not '
-      + 'chosen for convenience'],
-    ['Total slippage †', 'Actual end date minus the first expected end date ever recorded',
-      'In days. The current record has already been moved, so this is knowable only from the history'],
-    ['Duration', 'Actual end minus start', 'In months'],
     ['Grade', 'Participation record',
-      'Secondary and descriptive only: the grade is set by the supervisor, who is an interested party'],
+      'REPORTED, NOT TESTED. Degenerate in this degree; see Sections I-A and V-B'],
     ['SUS (0–100)', 'Ten raw items',
-      'Stored raw on the 1–5 scale; the sign correction of negatively worded items is applied '
-      + 'when scoring, never when storing'],
+      'Stored raw; the sign correction of negatively worded items is applied when scoring, never '
+      + 'when storing'],
     ['Perceived usefulness', 'Five items, 1–5',
       'Reported item by item and as a mean; the mean alone hides that two items may move in '
       + 'opposite directions'],
     ['Role', 'Respondent role',
-      'Student or supervisor; the five usefulness items are worded differently for each, deliberately'],
-    ['Response rate', 'Eligible against answered',
-      'Reported always, overall and by outcome'],
-    ['Use index', 'Six classes of timestamped artifact per month of project life',
-      'Tasks, meetings, agreements, submissions, comments, template use; analyzed in tertiles'],
+      'Student or supervisor; the usefulness items are worded differently for each, deliberately'],
+    ['Response rate', 'Eligible against answered', 'Reported always, overall and by outcome'],
   ],
-  [2200, 3000, 4000]));
-add(figura('figura-4-trayectoria.png', 700,
-  'Fig. 4. What is measured about a delay, and why it needs a history. Schematic. A conventional '
-  + 'record keeps only the current value of the expected end date and therefore yields C alone; A '
-  + 'and B exist only because every earlier value was written down as it changed. H1 concerns A '
-  + 'and H2 concerns B.'));
-add(p('One limitation belongs here rather than in the discussion, because it shaped the design. '
-  + 'The platform does not record sessions. It keeps a single timestamp per person, the most '
-  + 'recent access, with no history — a privacy decision taken before this study was '
-  + 'conceived. Intensity of use is therefore measured through the artifacts the work leaves '
-  + 'behind and not through visits, and the study cannot answer how often the application was '
-  + 'opened or for how long. Recording that would let a supervisor reconstruct a doctoral '
-  + 'candidate’s working hours, which was judged a worse outcome than a coarser research '
-  + 'instrument.'));
+  [2300, 3000, 3900]));
+add(p('Variables marked with a dagger could not be computed from a conventional record: they '
+  + 'exist only because every trace was timestamped as it was created.', { spacing: SENCILLO }));
 
 add(h2('D. Instruments'));
 add(p('When a project reaches a terminal state, its student and its supervisors are each invited, '
   + 'through the platform itself, to answer the Spanish version of the ten-item SUS [1], five '
-  + 'usefulness items derived from UTAUT [3] and worded for their role, and one open question. The '
-  + 'invitation is addressed to the participant and not to the project: a project with two '
+  + 'usefulness items derived from UTAUT [3] and worded for their role, and one open question. '
+  + 'The invitation is addressed to the participant and not to the project: a project with two '
   + 'students produces two independent invitations.', { sangria: false }));
 add(p('Three properties of the instrument as deployed bear on validity. Responses are stored raw. '
   + 'They are write-once: the table has no update or delete policy for anyone, including '
   + 'administrators, so a response cannot be revised after the fact, by the respondent or by the '
   + 'researcher. And a supervisor cannot see her student’s response, nor whether she '
-  + 'answered; only aggregate figures are available to the group administrator, through a function '
-  + 'that returns counts and never rows. The questionnaire is offered after the grade has been '
-  + 'set, which removes the most obvious incentive to answer favorably, though not social '
-  + 'desirability in general (Section VI-B).'));
+  + 'answered; only aggregate figures reach the group administrator, through a function that '
+  + 'returns counts and never rows. The questionnaire is offered after the grade has been set, '
+  + 'which removes the most obvious incentive to answer favorably, though not social desirability '
+  + 'in general.'));
 
-add(h2('E. Procedure and pre-specification'));
-add(p('The protocol — research questions, hypotheses, variables, analysis plan, and consent '
-  + 'text — was fixed on 15 December 2026, before the first questionnaire response existed, '
-  + 'and published in the project’s public repository. The protocol and the database change '
-  + 'that creates the response table are adjacent commits in a public history, so the sequence is '
-  + 'verifiable rather than merely asserted. Any later change to the protocol is recorded in the '
-  + 'same document with its date and reason; ⟦R3: enumerar aquí los cambios habidos, si los hay, o '
-  + 'decir que no hubo ninguno⟧.', { sangria: false }));
+add(h2('E. Pre-specification'));
+add(p('The protocol — research questions, hypotheses, variables, inclusion rule, analysis '
+  + 'plan, and consent text — was fixed on 15 December 2026, before the first questionnaire '
+  + 'response existed, and published in the project’s public repository. The protocol and '
+  + 'the database change that creates the response table are adjacent commits in a public '
+  + 'history, so the sequence is verifiable rather than asserted. Changes to the protocol are '
+  + 'recorded in that document with their date and reason; the three that preceded data '
+  + 'collection are listed there, and all three removed hypotheses that rested on variables '
+  + 'without variance in this setting. ⟦R4: enumerar aquí los cambios posteriores al inicio de la '
+  + 'recogida, si los hubo, o decir que no hubo ninguno.⟧', { sangria: false }));
 
 add(h2('F. Analysis plan'));
-add(p('The tests are those of Table I, in that order, and nothing else; any additional analysis is '
-  + 'labeled exploratory in Section V. Four decisions were taken in advance to keep them from '
-  + 'being taken later. Tests are non-parametric from the outset, because slippage is strongly '
-  + 'right-skewed and inspecting the distribution in order to choose the test is choosing the test '
-  + 'by its result. For H5, responses from the same project are averaged, and the analysis is '
-  + 'repeated separately by role as a sensitivity check, with both versions reported. Multiple '
-  + 'comparisons are corrected with the Holm procedure within each family — the five '
-  + 'usefulness items are one family, the correlations of H5 another — and not across '
+add(p('The tests are those of Table I, in that order, and nothing else; any additional analysis '
+  + 'is labeled exploratory in Section V. Five decisions were taken in advance so that they could '
+  + 'not be taken later. Tests are non-parametric from the outset, since inspecting a '
+  + 'distribution in order to choose a test is choosing the test by its result. Coverage is '
+  + 'reported before anything else: if fewer than 70% of projects meet the five-trace rule, RQ1 '
+  + 'and RQ2 become exploratory in their entirety, because a measure of rhythm computed on half '
+  + 'the sample describes that half. For H5, responses from the same project are averaged, and '
+  + 'the analysis is repeated separately by role as a sensitivity check, with both versions '
+  + 'reported. Multiple comparisons are corrected with Holm within each family and not across '
   + 'families. Nothing is imputed: the number missing is reported for every variable, as is the '
   + 'response rate by outcome, which is where the bias of non-responding dropouts would appear. '
-  + 'Cronbach alpha is reported for the SUS and for the usefulness items; the export query '
-  + 'therefore returns raw items, since alpha cannot be computed from a mean.', { sangria: false }));
+  + 'Cronbach alpha is reported for both scales.', { sangria: false }));
 
 add(h2('G. Ethics and data protection'));
 add(p('The study was submitted to the Research Ethics Committee of the University of Valladolid '
   + '⟦PENDIENTE: número y fecha de la aprobación⟧. Routine supervision data are collected under '
   + 'the institution’s public-interest mission; what required approval is the change of '
-  + 'purpose to research. Consent for the questionnaire is recorded in the platform in a column '
-  + 'constrained so that a response without consent cannot exist. No published query returns names '
-  + 'or project titles — a title identifies the topic and, with it, the person — and no '
-  + 'cell with fewer than five people is reported.', { sangria: false }));
+  + 'purpose to research. Consent for the questionnaire is recorded in a column constrained so '
+  + 'that a response without consent cannot exist. No published query returns names or project '
+  + 'titles — a title identifies the topic and, with it, the person — and no cell with '
+  + 'fewer than five people is reported.', { sangria: false }));
 
-// V. RESULTS
+// --- V. RESULTS
 add(h1('V. Results'));
-add(p('⟦Esta sección se rellena con los datos cerrados a 30-9-2029. Cada hueco dice de dónde sale: '
-  + 'las consultas están escritas en docs/EXPORTACION.md y se ejecutan contra el esquema en cada '
+add(p('⟦Esta sección se rellena con los datos cerrados a 30-9-2029. Cada hueco dice de dónde '
+  + 'sale; las consultas están en docs/EXPORTACION.md y se ejecutan contra el esquema en cada '
   + 'despliegue, así que no se habrán podrido.⟧', { sangria: false }));
-add(h2('A. Sample'));
-add(p('⟦R4: trabajos incluidos por tipo y curso; respuestas por papel; tasa de respuesta global y '
-  + 'POR DESENLACE (EXPORTACION.md §9.3), que es donde se ve el sesgo de que quien abandona no '
-  + 'contesta. Los números van también en la Fig. 3.⟧', { sangria: false }));
+add(h2('A. Sample and coverage'));
+add(p('⟦R5: trabajos incluidos por tipo y curso; cuántos superan la regla de los cinco rastros y '
+  + 'cuántos no, que es LO PRIMERO que hay que informar; respuestas por papel; tasa de respuesta '
+  + 'global y por desenlace. Si la cobertura baja del 70 %, decir aquí que RQ1 y RQ2 pasan a '
+  + 'exploratorias, tal como se preespecificó.⟧', { sangria: false }));
 add(tabla('III', 'Characteristics of the included projects',
   ['', 'Undergraduate', 'Master’s', 'Doctoral', 'All'],
   [
     ['Projects closed in the period', '—', '—', '—', '—'],
-    ['Completed, n (%)', '', '', '', ''],
-    ['Not completed, n (%)', '', '', '', ''],
-    ['Continued elsewhere, n (%)', '', '', '', ''],
+    ['Meeting the five-trace rule, n (%)', '', '', '', ''],
+    ['Traces per project, median (IQR)', '', '', '', ''],
     ['Duration, months, median (IQR)', '', '', '', ''],
-    ['Total slippage, days, median (IQR)', '', '', '', ''],
-    ['Postponed at least once, n (%)', '', '', '', ''],
+    ['Defended in the ordinary call, n (%)', '', '', '', ''],
+    ['Defended in the resit call, n (%)', '', '', '', ''],
+    ['Not defended, n (%)', '', '', '', ''],
   ],
   [3400, 1450, 1450, 1450, 1450]));
-add(h2('B. RQ1: how a delay develops'));
-add(p('⟦R5: la posición relativa del primer aplazamiento (mediana e IC, y el contraste de H1 '
-  + 'contra 0,5); el número de aplazamientos y su correlación con el retraso total (H2a); y la '
-  + 'tabla 2×2 de dos o más aplazamientos contra desenlace (H2b). Si H2b se sostiene, decirlo en '
-  + 'la forma en que un director lo pueda usar: con qué frecuencia acabó mal un trabajo que había '
-  + 'aplazado dos veces.⟧', { sangria: false }));
-add(h2('C. RQ2: usability and perceived usefulness'));
-add(p('⟦R6: SUS medio con IC del 95 % y el contraste contra 68 (H3); el adjetivo del baremo; SUS y '
-  + 'utilidad por papel con Mann–Whitney (H4); los cinco ítems uno a uno con Holm; alfa de '
-  + 'Cronbach de las dos escalas. Consultas: EXPORTACION.md §9.1 y §9.2.⟧', { sangria: false }));
-add(tabla('IV', 'Usability and perceived usefulness, by role',
+add(h2('B. The grade does not vary'));
+add(p('⟦R6: la distribución de la calificación, con su recuento. Es un resultado y no una '
+  + 'disculpa: si el 90 % son dieces, decirlo con el número delante. Dos frases bastan, y la '
+  + 'discusión se ocupa de lo que eso significa para los estudios que usan la nota como medida '
+  + 'de eficacia.⟧', { sangria: false }));
+add(h2('C. RQ1: when the work happens'));
+add(p('⟦R7: el centro de gravedad (mediana, RIC, IC) y el contraste de H1 contra 0,50; la '
+  + 'fracción del último cuarto; el silencio inicial; y la comparación entre regímenes de plazo '
+  + '(H1b), con su intervalo y la etiqueta de exploratoria. La figura 4 se sustituye aquí por la '
+  + 'versión con datos: una curva por trabajo, en gris, y la mediana encima.⟧', { sangria: false }));
+add(h2('D. RQ2: does the rhythm distinguish the examination call?'));
+add(p('⟦R8: centro de gravedad por convocatoria (ordinaria / extraordinaria / no defendió), '
+  + 'Kruskal–Wallis, ε² y los pares con Holm. Si sale, enunciarlo en la forma en que un director '
+  + 'lo pueda usar: a partir de qué valor, y en qué momento del curso se puede mirar.⟧',
+  { sangria: false }));
+add(tabla('IV', 'Rhythm by examination call',
+  ['', 'Ordinary call', 'Resit call', 'Not defended', 'p'],
+  [
+    ['n projects', '', '', '', '—'],
+    ['Centre of gravity, median (IQR)', '', '', '', ''],
+    ['Share in the final quarter, %', '', '', '', ''],
+    ['Initial silence, median', '', '', '', ''],
+  ],
+  [3400, 1600, 1500, 1500, 1200]));
+add(h2('E. RQ3: usability and perceived usefulness'));
+add(p('⟦R9: SUS medio con IC del 95 % y el contraste contra 68 (H3); el adjetivo del baremo; SUS '
+  + 'y utilidad por papel (H4); los cinco ítems uno a uno con Holm; alfa de Cronbach de las dos '
+  + 'escalas.⟧', { sangria: false }));
+add(tabla('V', 'Usability and perceived usefulness, by role',
   ['', 'Students', 'Supervisors', 'Difference', 'p (Holm)'],
   [
     ['n responses', '', '', '—', '—'],
@@ -606,94 +646,95 @@ add(tabla('IV', 'Usability and perceived usefulness, by role',
     ['Cronbach α (SUS / usefulness)', '', '', '—', '—'],
   ],
   [3400, 1500, 1500, 1400, 1400]));
-add(h2('D. RQ3: do perception and process agree?'));
-add(p('⟦R7: la matriz de correlaciones de Spearman con IC bootstrap (utilidad y SUS contra '
-  + 'retraso, duración e índice de uso) a nivel de trabajo, y el recuento de los cuatro cuadrantes '
-  + 'de la Fig. 5. Decir explícitamente si H5 se sostiene o queda falsada, con esas palabras.⟧',
-  { sangria: false }));
-add(figura('figura-5-puente.png', 660,
-  'Fig. 5. The primary analysis. One point per project; the counts in each quadrant are reported '
-  + 'with the correlation. The two discordant quadrants are the point of the study: a tool can be '
+add(h2('F. RQ4: do perception and process agree?'));
+add(p('⟦R10: Spearman entre utilidad percibida y centro de gravedad, a nivel de trabajo, con IC '
+  + 'bootstrap; la misma correlación por papel como sensibilidad; la utilidad percibida por '
+  + 'convocatoria; y el recuento de los cuatro cuadrantes. Decir explícitamente si H5 se sostiene '
+  + 'o queda falsada, con esas palabras.⟧', { sangria: false }));
+add(figura('figura-5-puente.png', 680,
+  'Fig. 5. The primary analysis. One point per project; the shape of the marker is the '
+  + 'examination call. The two discordant quadrants are the point of the study: a tool can be '
   + 'liked and change nothing, or be resented and still help.'));
-add(h2('E. RQ4: comparison with pre-platform cohorts (secondary)'));
-add(p('⟦R8: desenlace por cohorte y retraso por cohorte, con sus tamaños del efecto, y la '
-  + 'advertencia de §IV-A repetida en una frase. Si la línea base no llegó a recogerse, se dice '
-  + 'aquí y se retira RQ4 del resumen.⟧', { sangria: false }));
-add(tabla('V', 'Outcome by cohort (secondary analysis)',
-  ['Outcome', 'Pre-platform', 'With platform', 'Cramér V (95% CI)'],
-  [
-    ['Completed', '', '', ''],
-    ['Not completed', '', '', ''],
-    ['Continued elsewhere', '', '', ''],
-  ],
-  [3000, 2200, 2200, 1800]));
-add(h2('F. Open responses'));
-add(p('⟦R9: categorías temáticas con su recuento y dos o tres citas por categoría, traducidas y '
-  + 'sin nada que identifique a nadie. Consulta: EXPORTACION.md §9.4.⟧', { sangria: false }));
+add(h2('G. Open responses'));
+add(p('⟦R11: categorías temáticas con su recuento y dos o tres citas por categoría, traducidas y '
+  + 'sin nada que identifique a nadie.⟧', { sangria: false }));
 
-// VI. DISCUSSION
+// --- VI. DISCUSSION
 add(h1('VI. Discussion'));
-add(p('⟦R10: la discusión se escribe con los resultados delante. Lo que sí queda fijado aquí y '
-  + 'ahora es qué significará cada desenlace posible, para no racionalizarlo después:⟧',
-  { sangria: false }));
+add(p('⟦R12: se escribe con los resultados delante. Lo que queda fijado ahora es qué significará '
+  + 'cada desenlace posible, para no racionalizarlo después:⟧', { sangria: false }));
 add(lista([
-  '•\t⟦Si RQ1 muestra que el retraso se anuncia pronto y H2b se sostiene⟧: la contribución '
-  + 'práctica es una regla de aviso, utilizable con o sin esta plataforma, y conviene enunciarla '
-  + 'en esos términos.',
-  '•\t⟦Si RQ2 es alta y RQ3 no encuentra asociación⟧: el resultado más incómodo y el más '
-  + 'interesante. La herramienta gusta y no mueve el proceso; es un argumento contra evaluar '
-  + 'herramientas docentes solo con cuestionarios de satisfacción, y se dice sin suavizarlo.',
-  '•\t⟦Si RQ3 sí encuentra asociación⟧: H5 queda falsada, se dice con esas palabras, y la '
-  + 'discusión se ocupa de la dirección de la causalidad, que este diseño no puede establecer.',
-  '•\t⟦Si nada se mueve⟧: se publica igual. El valor queda en el instrumento, en el método y '
-  + 'en la descripción de trayectorias, que no dependen de que el efecto exista.',
+  '•\t⟦Si H1 se sostiene y H2 también⟧: hay una señal observable a mitad de curso sobre algo '
+  + 'que se decide en junio. Enunciarla en la forma en que un director la pueda usar, y con sus '
+  + 'falsos positivos delante, no escondidos.',
+  '•\t⟦Si H1 se sostiene y H2 no⟧: el apelotonamiento es universal y no distingue a quien '
+  + 'llega de quien no. Es un buen resultado y hay que decirlo sin disculparse: desmonta la idea '
+  + 'de que trabajar al final es por sí solo el problema.',
+  '•\t⟦Si H1 NO se sostiene⟧ — el trabajo está repartido —, es el resultado más '
+  + 'llamativo del artículo, porque contradice una creencia universal del profesorado, y habrá '
+  + 'que mirar con cuidado si es la medida la que falla (cobertura, trabajos cortos).',
+  '•\t⟦Si RQ3 es alta y H5 se sostiene⟧: el resultado incómodo y el más importante. La '
+  + 'herramienta gusta y no se corresponde con nada de lo que pasó. Es un argumento contra '
+  + 'evaluar herramientas docentes solo con cuestionarios, y se dice sin suavizarlo.',
+  '•\t⟦Si H5 queda falsada⟧: decirlo con esas palabras, y dedicar la discusión a la '
+  + 'dirección de la causalidad, que este diseño no puede establecer.',
 ]));
-add(h2('A. Limitations and threats to validity'));
+add(h2('A. On the two measures that did not work'));
+add(p('⟦R13: un párrafo, y merece la pena escribirlo bien, porque es la parte del artículo que '
+  + 'sirve a quien no vaya a usar esta plataforma nunca. La idea: la calificación y los días de '
+  + 'retraso son las dos medidas de resultado que usa por defecto la literatura de herramientas '
+  + 'docentes, y en este contexto las dos son inservibles —una porque no varía, la otra porque no '
+  + 'la decide el estudiante—. Comprobar que la variable de resultado tiene varianza antes de '
+  + 'diseñar el estudio es barato; descubrirlo al analizar, no.⟧', { sangria: false }));
+add(h2('B. Limitations and threats to validity'));
 add(lista([
-  '1)\tSelf-selection of supervisors. Whoever adopts a tracking platform was probably already '
-  + 'supervising more methodically, so part of any difference in favor belongs to the supervisor '
-  + 'and not to the tool. It cannot be removed; it is declared, and adjusted for by supervisor if '
-  + 'the sample allows.',
-  '2)\tThe researcher is an interested party, supervises many of the projects, and administers the '
-  + 'group. This is the most serious threat and it has no technical fix. Four partial mitigations '
-  + 'are in place and verifiable: the instrument is published rather than homemade; the '
-  + 'questionnaire is answered after the grade is set; responses cannot be edited or deleted by '
-  + 'anyone, including the researcher; and the hypotheses and analysis plan were published before '
-  + 'any data existed.',
-  '3)\tA fragile historical comparison, for the three reasons given in Section IV-A. RQ4 remains '
-  + 'association and not causation, in those words, in the abstract.',
-  '4)\tSocial desirability. Respondents are supervised by the person who administers the group. '
+  '1)\tRecorded activity is not work. A student writing for three weeks without touching the '
+  + 'platform does not appear in the measure. What is measured is the rhythm at which work '
+  + 'becomes visible within the supervision relationship.',
+  '2)\tThe researcher is an interested party, supervises many of the projects, and administers '
+  + 'the group. This is the most serious threat and has no technical fix. Four mitigations are in '
+  + 'place and verifiable: the instrument is published rather than homemade; the questionnaire is '
+  + 'answered after the grade is set; responses cannot be edited or deleted by anyone, including '
+  + 'the researcher; and the hypotheses and analysis plan were published before any data existed.',
+  '3)\tUneven coverage of traces. Meetings were excluded for being logged only occasionally; if '
+  + 'tasks, submissions, and comments also prove sparse for part of the sample, the centre of '
+  + 'gravity of those projects is an accident. Hence the five-trace rule and the reported '
+  + 'coverage.',
+  '4)\tNo comparison group. There is no pre-platform cohort to compare against, because for '
+  + 'projects supervised before the platform no record of timing exists — which is the '
+  + 'premise of the paper rather than an oversight. The analyses are descriptive and '
+  + 'associational throughout, in those words.',
+  '5)\tSelf-selection of supervisors. Those who adopt a tracking platform were probably already '
+  + 'supervising more methodically; part of any favorable pattern belongs to the supervisor. '
+  + 'Adjusted for by supervisor if the sample allows.',
+  '6)\tSocial desirability. Respondents are supervised by the person who administers the group. '
   + 'Mitigated in part — items ask about the system and not about people, the grade is '
   + 'already set, supervisors see nothing — but not eliminated.',
-  '5)\tMissing data are not missing at random: the person who abandons a project is precisely the '
-  + 'person who does not answer. The response rate is therefore reported by outcome and not only '
-  + 'overall.',
-  '6)\tA variable measured because it exists. Grades are recorded, but measuring a tool’s '
-  + 'effectiveness with a grade awarded by the tool’s user is circular; grades are reported '
-  + 'descriptively and never as an effectiveness measure.',
-  '7)\tA single group, so external validity is limited by design. What transfers is not an effect '
+  '7)\tMissing data are not missing at random: the person who abandons a project is precisely the '
+  + 'person who does not answer. The response rate is reported by outcome and not only overall.',
+  '8)\tA single group, so external validity is limited by design. What transfers is not an effect '
   + 'size but the instrument and the method, both public and deployable at no cost.',
 ]));
 
-// VII. CONCLUSION
+// --- VII. CONCLUSION
 add(h1('VII. Conclusion'));
-add(p('⟦R11: tres párrafos, escritos al final. El primero responde a las cuatro preguntas en una '
-  + 'frase cada una. El segundo defiende lo que queda en pie salgan como salgan los resultados: '
-  + 'que una plataforma de supervisión puede registrar su propio proceso lo bastante bien como '
-  + 'para que después se pueda dudar de ella; que eso cuesta poco el día que se decide y no se '
-  + 'puede decidir a posteriori; y que los permisos por relación sostienen sin trucos el caso que '
-  + 'rompe a los de rol global. El tercero, lo que haría falta a continuación: más grupos, y el '
-  + 'instrumento ya está disponible para que lo hagan.⟧', { sangria: false }));
+add(p('⟦R14: tres párrafos, al final. El primero responde a las cuatro preguntas en una frase '
+  + 'cada una. El segundo defiende lo que queda en pie salgan como salgan los resultados: que el '
+  + 'ritmo de un trabajo dirigido se puede medir, que hasta ahora no se medía porque no se '
+  + 'registraba, y que registrarlo cuesta poco el día que se decide y no se puede decidir '
+  + 'después. El tercero, lo que haría falta a continuación: más grupos, con una herramienta que '
+  + 'ya está disponible y es gratuita, y la pregunta que este diseño no puede contestar: si '
+  + 'enseñarle a alguien su propio ritmo cambia su ritmo.⟧', { sangria: false }));
 
 add(h1('Acknowledgment'));
-add(p('⟦PENDIENTE: financiación del grupo si procede, y las personas que probaron la plataforma.⟧',
-  { sangria: false }));
+add(p('⟦PENDIENTE: financiación del grupo si procede, y las personas que probaron la '
+  + 'plataforma.⟧', { sangria: false }));
 
 add(h1('References'));
-const refs = [
+[
   'J. Brooke, "SUS: a \'quick and dirty\' usability scale," in Usability Evaluation in Industry, '
-  + 'P. W. Jordan, B. Thomas, B. A. Weerdmeester, and I. L. McClelland, Eds. London, U.K.: Taylor '
-  + '& Francis, 1996, pp. 189–194.',
+  + 'P. W. Jordan, B. Thomas, B. A. Weerdmeester, and I. L. McClelland, Eds. London, U.K.: '
+  + 'Taylor & Francis, 1996, pp. 189–194.',
   'A. Bangor, P. Kortum, and J. Miller, "Determining what individual SUS scores mean: adding an '
   + 'adjective rating scale," J. Usability Stud., vol. 4, no. 3, pp. 114–123, 2009.',
   'V. Venkatesh, M. G. Morris, G. B. Davis, and F. D. Davis, "User acceptance of information '
@@ -715,9 +756,9 @@ const refs = [
   + 'número y páginas⟧',
   'Salmi and Darmatasia, "Web-based thesis management and monitoring system," J. Agents, 2023. '
   + '⟦verificar⟧',
-  '⟦PENDIENTE: [11]–[15], la bibliografía docente de §II-A.⟧',
-];
-refs.forEach((r, i) => add(new Paragraph({
+  '⟦PENDIENTE: [11]–[16], la bibliografía de §II-A: procrastinación académica y datos de '
+  + 'registro sobre cuándo se trabaja.⟧',
+].forEach((r, i) => add(new Paragraph({
   spacing: { line: 300, after: 80 }, alignment: AlignmentType.JUSTIFIED,
   indent: { left: 520, hanging: 520 },
   children: trozos(`[${i + 1}]\t${r}`, { size: 22 }),

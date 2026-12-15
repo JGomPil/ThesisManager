@@ -16,16 +16,31 @@
 
 ## El diseño, en una página
 
-La pregunta principal no es «¿funciona la herramienta?» sino **si lo que la gente percibe de ella
-se corresponde con lo que objetivamente le pasó a su trabajo**. Las cuatro preguntas y las seis
-hipótesis están en [`ESTUDIO.md`](ESTUDIO.md) §1, con el contraste de cada una; en el manuscrito
-son la Tabla I.
+Con la fecha de entrega puesta por la convocatoria, **lo que varía entre trabajos no es cuánto
+tardan: es dónde, dentro de ese plazo, está el trabajo**. Esa es la pregunta del artículo, y sale
+de algo que solo tiene quien registró los eventos cuando pasaron.
 
-Lo que cambió respecto del primer protocolo, y por qué, está en §11 de `ESTUDIO.md`. En resumen:
-**la comparación con las promociones anteriores dejó de ser el centro** (es recuerdo y no dato,
-está confundida y no tiene potencia) y pasó a ser una comparación secundaria declarada como frágil.
-El artículo se apoya en lo que la plataforma genera de verdad: **cómo se retrasa un trabajo**, con
-datos de evento, y **el cruce con la percepción**.
+| | Pregunta | Hipótesis |
+|---|---|---|
+| **RQ1** | ¿Cuándo ocurre lo que ocurre? | **H1** el centro de gravedad está por encima de 0,50 · **H1b** (exploratoria) se apelotona más donde la fecha la impone la institución que donde no hay convocatoria |
+| **RQ2** | ¿Distingue el ritmo la convocatoria? | **H2** quien defiende en junio tiene el centro de gravedad más temprano que quien va a septiembre o no defiende |
+| **RQ3** | ¿Cómo valoran la herramienta los dos papeles? | **H3** SUS ≥ 68 · **H4** la dirección percibe más utilidad que el estudiantado |
+| **RQ4** | **La principal**: ¿se corresponden lo percibido y lo ocurrido? | **H5**, predicha **en negativo**: la asociación **no** llega a moderada |
+
+**Dos medidas que no se usan, y en el artículo eso es un resultado y no una disculpa**: la
+**calificación**, porque en este grado casi todo son dieces y una variable sin varianza no mide
+nada; y el **retraso en días**, porque la fecha no la decide el estudiante. El retraso aquí existe
+en **convocatorias**, y así se mide. Media literatura de herramientas docentes usa esas dos
+medidas sin comprobar antes que varían: decirlo con los números delante es, probablemente, la
+parte del artículo que más le sirve a quien no vaya a usar esta plataforma nunca.
+
+**La regla de inclusión, fijada ahora**: un trabajo entra en RQ1, RQ2 y RQ4 si tiene **al menos
+cinco rastros con fecha**. Y lo primero que se informa en los resultados es **la cobertura**: si
+menos del 70 % la cumple, RQ1 y RQ2 pasan a exploratorias enteras, tal como está escrito.
+
+Todo esto, con el razonamiento completo y el historial de lo que cambió y por qué, en
+[`ESTUDIO.md`](ESTUDIO.md) §1 y §11. **Tres versiones del protocolo en un día**, y las tres
+correcciones vinieron de lo mismo: hipótesis sobre variables que en este contexto no varían.
 
 ## Las cinco figuras
 
@@ -35,45 +50,48 @@ dependencia. El número del fichero es el número de la figura.
 
 | Fig. | Fichero | Qué sostiene |
 |---|---|---|
-| 1 | `figura-1-permisos` | La contribución de diseño: una cuenta, tres funciones, tres conjuntos de permisos |
-| 2 | `figura-2-registro` | De dónde sale cada variable, y qué se pierde si no se registró |
+| 1 | `figura-1-permisos` | La decisión de diseño: una cuenta, tres funciones, tres conjuntos de permisos |
+| 2 | `figura-2-registro` | Qué queda registrado en cada paso, y que lo que no se escribió cuando pasó no se recupera |
 | 3 | `figura-3-diseno` | Cohorte, exclusiones y flujo de la muestra, estilo CONSORT |
-| 4 | `figura-4-trayectoria` | **La más importante**: define de un vistazo qué se mide del retraso, y con ello H1 y H2 |
-| 5 | `figura-5-puente` | La pregunta principal: los cuatro cuadrantes de concordancia (H5) |
+| 4 | `figura-4-trayectoria` | **La que define el estudio**: la curva acumulada del trabajo, el centro de gravedad y los dos regímenes de plazo (H1, H1b) |
+| 5 | `figura-5-puente` | La pregunta principal: los cuatro cuadrantes de concordancia, con la convocatoria en la **forma** del punto (H5) |
 
-Las 3, 4 y 5 son **plantillas**: están dibujadas enteras y los números se rellenan en 2029. Dibujar
-una figura antes de tener los datos es otra forma de preespecificar, y además obliga a comprobar
-hoy que el dato que la figura pide existe.
+Las 3, 4 y 5 son **plantillas**: dibujadas enteras, con los números en blanco. Dibujar una figura
+antes de tener los datos es otra forma de preespecificar, y obliga a comprobar hoy que el dato que
+la figura pide existe.
 
-**Fuera del artículo**: `figura-arquitectura.svg`. En un artículo de software era central; en uno
-de docencia, la arquitectura no es la contribución. Se queda como documentación.
+**Fuera del artículo**: `figura-arquitectura.svg`, que en un artículo de software era central.
 
 ## Lo que hay que hacer, y cuándo
 
 **Ahora, y es lo único que caduca:**
 
-1. **La línea base pre-plataforma** (§9 de `ESTUDIO.md`). Seis campos por cada trabajo anterior:
-   tipo, curso, inicio, fin previsto inicial, fin real y desenlace. Hay que decidir **cuántos
-   cursos atrás** y hacerlo mientras actas, correos y memoria lo permitan. Ojo: ahora sostiene solo
-   RQ4, que es secundaria, así que **si no se puede, el artículo se sostiene sin ella** — pero
-   entonces hay que quitar RQ4 del resumen.
-2. **Las referencias docentes de §II-A**, que es el apartado que convierte la introducción en una
-   de revista de docencia. Las de herramientas ([6]–[10]) ya están, con el aviso de abajo.
+1. **Nada caduca ya.** La línea base pre-plataforma (§9 de `ESTUDIO.md`) **ha dejado de hacer
+   falta**: el artículo no compara con promociones anteriores, porque de los trabajos de antes no
+   existe registro de cuándo pasó nada — que es justamente la premisa del artículo, no un
+   descuido. Si algún día la recoges, servirá para otra cosa; ya no bloquea nada.
+2. **Las referencias de §II-A**, que ahora son fáciles: procrastinación académica (Steel 2007 es
+   la revisión canónica) y estudios de *learning analytics* sobre cuándo se entrega. El hueco que
+   hay que señalar: eso está medido sobre tareas semanales de una asignatura, no sobre un trabajo
+   de un curso entero con una sola entrega.
 3. **El comité de ética**: la aprobación, antes de analizar nada, no al enviar.
 
-**Cada curso, en septiembre** (media hora):
+**Septiembre de 2027, y es lo que más importa ahora** (media hora):
 
-4. Comprobar que los trabajos cerrados llevan **desenlace escrito** —un cierre sin motivo entra
+4. **Comprobar la cobertura**: ¿cuántos trabajos cerrados superan los cinco rastros? Es lo único
+   que puede tumbar RQ1 y RQ2, y en 2027 todavía se puede hacer algo —una plantilla de tareas por
+   tipo, por ejemplo, para que el plan deje rastro solo—. En 2029 ya no.
+5. De paso: que los trabajos cerrados lleven **desenlace escrito** —un cierre sin motivo entra
    como dato ausente y no se recupera— y mirar la tasa de respuesta en la tarjeta de
-   Administración. Si baja mucho, aún hay tiempo de arreglar la recogida; lo que no se puede
-   arreglar en 2029 es el análisis.
+   Administración.
 
 **En 2029, al escribir:**
 
-5. Rellenar los treinta huecos amarillos (R1–R11 y los `PENDIENTE`).
-6. Poner los números reales en las figuras 3 y 5 (editar `generar.py`, no el SVG).
-7. Revisar que §III sigue describiendo la plataforma que existe: tres años dan para cambios.
-8. Contar palabras y recortar: *IEEE ToE* no publica artículos largos.
+6. Rellenar los treinta y cuatro huecos amarillos (R1–R11 y los `PENDIENTE`).
+7. Poner los números reales en las figuras 3 y 5, y sustituir la 4 por la versión con datos:
+   una curva gris por trabajo y la mediana encima (editar `generar.py`, nunca el SVG).
+8. Revisar que §III sigue describiendo la plataforma que existe: tres años dan para cambios.
+9. Contar palabras y recortar: *IEEE ToE* no publica artículos largos.
 
 ## Sobre las referencias [6]–[10]: lo que he comprobado y lo que no
 

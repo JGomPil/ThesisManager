@@ -1,54 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img">
   <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa3ab"/></marker></defs>
-  <rect width="1180" height="700" fill="#ffffff"/>
-  <text x="40" y="40" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1a1a1a" text-anchor="start">What is measured about a delay</text>
-  <text x="40" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">Schematic. The platform records every value the expected end date ever had, with its timestamp, so the trajectory — and not only the final gap — can be measured.</text>
-  <line x1="170" y1="430" x2="1010" y2="430" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#punta)"/>
-  <line x1="170" y1="430" x2="170" y2="130" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#punta)"/>
-  <text x="1020" y="435" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">calendar time</text>
-  <g transform="rotate(-90 86 290)"><text x="86" y="290" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">expected end date, as recorded</text></g>
-  <line x1="170.0" y1="350" x2="439.5" y2="350" stroke="#1f4e79" stroke-width="3"/>
-  <line x1="439.5" y1="290" x2="647.4" y2="290" stroke="#1f4e79" stroke-width="3"/>
-  <line x1="647.4" y1="220" x2="940.0" y2="220" stroke="#1f4e79" stroke-width="3"/>
-  <line x1="439.5" y1="350" x2="439.5" y2="290" stroke="#1f4e79" stroke-width="3" stroke-dasharray="5 3"/>
-  <circle cx="439.5" cy="320.0" r="11" fill="#ffffff" stroke="#1f4e79" stroke-width="1.6"/>
-  <text x="439.5" y="325.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f4e79" text-anchor="middle">1</text>
-  <line x1="647.4" y1="290" x2="647.4" y2="220" stroke="#1f4e79" stroke-width="3" stroke-dasharray="5 3"/>
-  <circle cx="647.4" cy="255.0" r="11" fill="#ffffff" stroke="#1f4e79" stroke-width="1.6"/>
-  <text x="647.4" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f4e79" text-anchor="middle">2</text>
-  <line x1="170" y1="350" x2="970" y2="350" stroke="#5c6670" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="978" y="346" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">originally</text>
-  <text x="978" y="362" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">expected end</text>
-  <line x1="739.8" y1="350" x2="739.8" y2="430" stroke="#5c6670" stroke-width="1" stroke-dasharray="4 4"/>
-  <line x1="170.0" y1="424" x2="170.0" y2="436" stroke="#1a1a1a" stroke-width="1.6"/>
-  <text x="170.0" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">start</text>
-  <line x1="439.5" y1="424" x2="439.5" y2="436" stroke="#1a1a1a" stroke-width="1.6"/>
-  <text x="439.5" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">move 1</text>
-  <line x1="647.4" y1="424" x2="647.4" y2="436" stroke="#1a1a1a" stroke-width="1.6"/>
-  <text x="647.4" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">move 2</text>
-  <line x1="739.8" y1="424" x2="739.8" y2="436" stroke="#1a1a1a" stroke-width="1.6"/>
-  <text x="739.8" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">originally</text>
-  <text x="739.8" y="471" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">expected end</text>
-  <line x1="940.0" y1="424" x2="940.0" y2="436" stroke="#1a1a1a" stroke-width="1.6"/>
-  <text x="940.0" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">actual end</text>
-  <line x1="170" y1="502" x2="439.5" y2="502" stroke="#9b2c2c" stroke-width="2"/>
-  <line x1="170" y1="496" x2="170" y2="508" stroke="#9b2c2c" stroke-width="2"/>
-  <line x1="439.5" y1="496" x2="439.5" y2="508" stroke="#9b2c2c" stroke-width="2"/>
-  <text x="451.5" y="507" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#9b2c2c" text-anchor="start">time to the first move</text>
-  <line x1="170" y1="538" x2="739.8" y2="538" stroke="#5c6670" stroke-width="2"/>
-  <line x1="170" y1="532" x2="170" y2="544" stroke="#5c6670" stroke-width="2"/>
-  <line x1="739.8" y1="532" x2="739.8" y2="544" stroke="#5c6670" stroke-width="2"/>
-  <text x="751.8" y="543" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">originally planned duration</text>
-  <rect x="170" y="562" width="560" height="62" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="1.2"/>
-  <text x="186" y="585" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1a1a1a" text-anchor="start">A · the ratio of the two — here 0.47</text>
-  <text x="186" y="606" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">H1: it is below 0.5, so a delay announces itself while there is still time to act</text>
-  <rect x="196" y="148" width="330" height="62" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="1.2"/>
-  <text x="212" y="171" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1a1a1a" text-anchor="start">B · number of moves  =  2</text>
-  <text x="212" y="192" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">H2: two or more is the warning sign</text>
-  <line x1="948" y1="220" x2="948" y2="350" stroke="#9b2c2c" stroke-width="2"/>
-  <line x1="942" y1="220" x2="954" y2="220" stroke="#9b2c2c" stroke-width="2"/>
-  <line x1="942" y1="350" x2="954" y2="350" stroke="#9b2c2c" stroke-width="2"/>
-  <text x="962" y="278" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">C · total</text>
-  <text x="962" y="296" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">slippage</text>
-  <text x="40" y="668" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">A conventional schema keeps only the current value, so it yields C and nothing else. A and B exist only because every earlier value was written down as it changed.</text>
+  <rect width="1180" height="660" fill="#ffffff"/>
+  <text x="40" y="40" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1a1a1a" text-anchor="start">When does the work actually happen?</text>
+  <text x="40" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">Schematic. Each recorded trace — a completed task, a submitted version, a comment — is placed in the life of the project as a fraction between 0 and 1.</text>
+  <line x1="170" y1="500" x2="790" y2="500" stroke="#1a1a1a" stroke-width="1.6"/>
+  <line x1="170" y1="500" x2="170" y2="100" stroke="#1a1a1a" stroke-width="1.6"/>
+  <line x1="170" y1="500" x2="170" y2="506" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="170" y="522" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">start</text>
+  <line x1="317.5" y1="500" x2="317.5" y2="506" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="465.0" y1="500" x2="465.0" y2="506" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="465.0" y="522" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">midpoint</text>
+  <line x1="612.5" y1="500" x2="612.5" y2="506" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="760" y1="500" x2="760" y2="506" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="760" y="522" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">closure</text>
+  <text x="170" y="548" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1a1a1a" text-anchor="start">position in the life of the project</text>
+  <text x="158" y="505" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="end">0</text>
+  <text x="158" y="315.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="end">50%</text>
+  <text x="158" y="125" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="end">100%</text>
+  <g transform="rotate(-90 96 310)"><text x="96" y="310" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">share of all recorded traces, cumulative</text></g>
+  <line x1="170" y1="500" x2="760" y2="120" stroke="#5c6670" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <rect x="278.70000000000005" y="322.0" width="172" height="40" rx="3" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="364.70000000000005" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="middle">evenly spread</text>
+  <text x="364.70000000000005" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="middle">(centre of gravity = 0.50)</text>
+  <polyline points="170.0,500.0 184.8,499.9 199.5,499.5 214.2,498.7 229.0,497.6 243.8,496.1 258.5,494.1 273.2,491.8 288.0,489.0 302.8,485.7 317.5,482.0 332.2,477.8 347.0,473.1 361.8,467.9 376.5,462.3 391.2,456.1 406.0,449.4 420.8,442.2 435.5,434.4 450.2,426.1 465.0,417.3 479.8,407.9 494.5,398.0 509.2,387.5 524.0,376.5 538.8,364.9 553.5,352.7 568.2,340.0 583.0,326.6 597.8,312.7 612.5,298.2 627.2,283.1 642.0,267.4 656.8,251.1 671.5,234.2 686.2,216.7 701.0,198.6 715.8,179.9 730.5,160.6 745.2,140.6 760.0,120.0" fill="none" stroke="#1f4e79" stroke-width="3"/>
+  <text x="642.0" y="374.6" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f4e79" text-anchor="start">fixed deadline</text>
+  <text x="642.0" y="397.4" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#1f4e79" text-anchor="start">(undergraduate, master’s)</text>
+  <polyline points="170.0,500.0 184.8,496.9 199.5,492.3 214.2,486.9 229.0,481.0 243.8,474.5 258.5,467.7 273.2,460.6 288.0,453.1 302.8,445.3 317.5,437.3 332.2,429.1 347.0,420.6 361.8,411.8 376.5,402.9 391.2,393.8 406.0,384.5 420.8,375.1 435.5,365.4 450.2,355.6 465.0,345.7 479.8,335.6 494.5,325.3 509.2,314.9 524.0,304.4 538.8,293.7 553.5,282.9 568.2,272.0 583.0,261.0 597.8,249.8 612.5,238.6 627.2,227.2 642.0,215.7 656.8,204.1 671.5,192.4 686.2,180.6 701.0,168.6 715.8,156.6 730.5,144.5 745.2,132.3 760.0,120.0" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="252.60000000000002" y="203.59999999999997" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">no fixed deadline</text>
+  <text x="252.60000000000002" y="226.40000000000003" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">(doctoral)</text>
+  <line x1="575.625" y1="508" x2="575.625" y2="574" stroke="#1f4e79" stroke-width="2"/>
+  <circle cx="575.625" cy="500" r="5" fill="#1f4e79"/>
+  <text x="575.625" y="592" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1f4e79" text-anchor="middle">0.69</text>
+  <line x1="503.47826086956525" y1="508" x2="503.47826086956525" y2="574" stroke="#1a1a1a" stroke-width="2"/>
+  <circle cx="503.47826086956525" cy="500" r="5" fill="#1a1a1a"/>
+  <text x="503.47826086956525" y="592" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1a1a1a" text-anchor="middle">0.57</text>
+  <line x1="465.0" y1="508" x2="465.0" y2="574" stroke="#5c6670" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="170" y="592" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">centre of gravity:</text>
+  <rect x="810" y="120" width="330" height="160" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="832" y="150" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start">What is tested</text>
+  <text x="832" y="176" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">H1  the centre of gravity of a</text>
+  <text x="832" y="194" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">   project is above 0.50</text>
+  <text x="832" y="212" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start"></text>
+  <text x="832" y="230" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">H1b  it is higher where the</text>
+  <text x="832" y="248" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">    deadline is imposed than</text>
+  <text x="832" y="266" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#5c6670" text-anchor="start">    where there is none</text>
+  <rect x="810" y="300" width="330" height="200" rx="6" fill="#ffffff" stroke="#5c6670" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="832" y="328" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#9b2c2c" text-anchor="start">What it is not</text>
+  <text x="832" y="354" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">Recorded activity, not effort.</text>
+  <text x="832" y="371" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">Someone writing for three weeks</text>
+  <text x="832" y="388" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">without touching the platform</text>
+  <text x="832" y="405" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">does not appear.</text>
+  <text x="832" y="422" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start"></text>
+  <text x="832" y="439" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">Meetings are excluded: they are</text>
+  <text x="832" y="456" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">not logged reliably here, and a</text>
+  <text x="832" y="473" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">half-kept record is worse than</text>
+  <text x="832" y="490" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">none, because it looks like data.</text>
+  <text x="40" y="626" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">With the submission date fixed by the institution, what varies between projects is not how long they take — it is where in that time the work sits.</text>
 </svg>
