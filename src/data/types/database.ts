@@ -886,6 +886,27 @@ export type Database = {
        * veces, que es lo que haría la ficha de cada trabajo cerrado.
        */
       mi_papel_en_la_encuesta: { Args: { work: string }; Returns: string | null }
+      /**
+       * Resumen AGREGADO de la encuesta (`0042`). Cifras y nunca filas: de
+       * aquí no sale una respuesta individual ni un comentario. Cero filas
+       * para quien no administra.
+       */
+      resumen_de_la_encuesta: {
+        Args: Record<string, never>
+        Returns: {
+          papel: 'STUDENT' | 'SUPERVISOR'
+          elegibles: number
+          contestadas: number
+          sus_medio: number | null
+          sus_desv: number | null
+          util_media: number | null
+          seguimiento: number | null
+          plazos: number | null
+          comunicacion: number | null
+          autonomia: number | null
+          recomendaria: number | null
+        }[]
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

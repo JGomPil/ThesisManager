@@ -36,6 +36,21 @@ export type EstadoDeLaEncuesta = {
   pendiente: boolean
 }
 
+/** Una fila del resumen agregado: un papel, sus cifras. Nunca una respuesta. */
+export type ResumenDeLaEncuesta = {
+  papel: 'STUDENT' | 'SUPERVISOR'
+  elegibles: number
+  contestadas: number
+  sus_medio: number | null
+  sus_desv: number | null
+  util_media: number | null
+  seguimiento: number | null
+  plazos: number | null
+  comunicacion: number | null
+  autonomia: number | null
+  recomendaria: number | null
+}
+
 export type RespuestaNueva = {
   workId: string
   /**
@@ -130,6 +145,29 @@ export const surveysRepo = {
       }
       throw error
     }
+  },
+
+  /**
+   * El resumen AGREGADO (`0042`), para la pantalla de Administración.
+   *
+   * Devuelve cifras y nunca filas, y eso no lo decide este método: lo decide
+   * `resumen_de_la_encuesta()`, que es `security definer` con su propia puerta
+   * —solo ADMIN/OWNER— y cuya autocomprobación falla si algún día alguien le
+   * añade el comentario. A quien no administra le devuelve **cero filas**, no
+   * un error: «no te toca» y «está roto» no se pueden ver igual.
+   *
+   * La tasa de respuesta necesita el denominador —quién podría haber
+   * contestado—, y ese no está en la tabla de respuestas: sale de cruzar
+   * participaciones con trabajos cerrados, que es justo lo que el cliente no
+   * puede hacer bien porque solo ve lo suyo.
+   */
+  resumen: async (): Promise<ResumenDeLaEncuesta[] | null> => {
+    const { data, error } = await supabase.rpc('resumen_de_la_encuesta')
+    if (error) {
+      if (faltaLa0041(error) || error.code === 'PGRST202') return null
+      throw error
+    }
+    return data ?? []
   },
 
   /**

@@ -41,6 +41,8 @@ export const qk = {
     all: ['encuestas'] as const,
     estado: (workId: string) => ['encuestas', workId] as const,
     delTrabajo: (workId: string) => ['encuestas', workId, 'todas'] as const,
+    /** El resumen agregado de Administración (`0042`). */
+    resumen: ['encuestas', 'resumen'] as const,
   },
 
   tasks: {

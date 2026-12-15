@@ -735,6 +735,40 @@ with comprobaciones as (
                       from survey_responses) end
 
   union all
+  -- 5.duovicies La 0042: el resumen agregado. Lo que se vigila es LA PUERTA y
+  --             lo que NO devuelve. Es `security definer`, asi que sin la
+  --             puerta la direccion de un trabajo veria sumadas justo las
+  --             respuestas que la 0041 le niega; y si algun dia alguien le
+  --             añade el comentario, deja de ser un resumen y pasa a ser la
+  --             lista de lo que dijo cada cual.
+  select 32, 'migracion 0042: el resumen da cifras, y solo a quien administra',
+         case when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'public'
+                                and p.proname = 'resumen_de_la_encuesta'), '') like '%ADMIN%'
+                   and coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'public'
+                                    and p.proname = 'resumen_de_la_encuesta'), '')
+                       not like '%comentario%'
+                   and not has_function_privilege('anon', 'public.resumen_de_la_encuesta()', 'execute')
+              then 'OK' else 'FALLO' end,
+         case when not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                                where n.nspname = 'public' and p.proname = 'resumen_de_la_encuesta')
+                then 'falta la 0042'
+              when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'public'
+                                and p.proname = 'resumen_de_la_encuesta'), '') like '%comentario%'
+                then 'EL RESUMEN DEVUELVE COMENTARIOS: ya no es un resumen'
+              when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'public'
+                                and p.proname = 'resumen_de_la_encuesta'), '') not like '%ADMIN%'
+                then 'SIN PUERTA: lo veria la direccion de cualquier trabajo'
+              else 'cifras agregadas, solo ADMIN/OWNER' end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE

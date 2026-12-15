@@ -318,3 +318,57 @@ begin
   raise notice 'CORRECTO [244]';
 end $$;
 reset role;
+
+\echo '[245] El resumen: cifras y nunca filas, y solo a quien administra'
+do $$
+declare v_filas int; v_tasa numeric; v_sus numeric; v_elegibles bigint; v_contestadas bigint;
+begin
+  -- Quien DIRIGE no ve el resumen. Devolverselo sumado seria absurdo habiendo
+  -- decidido en la 0041 que no ve las respuestas: con dos respuestas y el
+  -- papel al lado, una media apunta a una persona, y quien dirige sabe a cual.
+  set local role authenticated;
+  perform set_config('test.uid','22222222-2222-2222-2222-222222222222', true);
+  select count(*) into v_filas from public.resumen_de_la_encuesta();
+  reset role;
+  if v_filas <> 0 then
+    raise exception 'FALLO DE SEGURIDAD [245]: la direccion ve el resumen (% filas)', v_filas;
+  end if;
+
+  -- El alumno, tampoco.
+  set local role authenticated;
+  perform set_config('test.uid','33333333-3333-3333-3333-333333333333', true);
+  select count(*) into v_filas from public.resumen_de_la_encuesta();
+  reset role;
+  if v_filas <> 0 then
+    raise exception 'FALLO DE SEGURIDAD [245]: el alumno ve el resumen';
+  end if;
+
+  -- Y quien administra ve las cifras de los dos papeles, con la tasa de
+  -- respuesta calculada sobre el denominador de verdad: en TFG-01 hay un
+  -- alumno y dos funciones de supervision (2222 dirige, 1111 codirige), y han
+  -- contestado uno y uno.
+  set local role authenticated;
+  perform set_config('test.uid','11111111-1111-1111-1111-111111111111', true);
+  select count(*) into v_filas from public.resumen_de_la_encuesta();
+
+  select elegibles, contestadas, sus_medio into v_elegibles, v_contestadas, v_sus
+    from public.resumen_de_la_encuesta() where papel = 'STUDENT';
+  reset role;
+
+  if v_filas < 2 then
+    raise exception 'FALLO [245]: quien administra ve % filas y deberia ver los dos papeles', v_filas;
+  end if;
+  if v_elegibles < 1 or v_contestadas <> 1 then
+    raise exception 'FALLO [245]: la tasa de respuesta de los alumnos sale % de %', v_contestadas, v_elegibles;
+  end if;
+  -- La respuesta de [239] fue 5,1,5,1,4,2,5,1,4,2 → impares 4+4+3+4+3 = 18,
+  -- pares 4+4+3+4+3 = 18 → 36 · 2,5 = 90. Se comprueba el NUMERO y no que
+  -- «haya un numero»: la formula del SUS esta escrita en tres sitios de este
+  -- proyecto y esta prueba es el unico punto donde se comprueba que la de SQL
+  -- dice lo mismo que la de TypeScript, que es la que tiene pruebas propias.
+  if v_sus is distinct from 90.0 then
+    raise exception 'FALLO [245]: el SUS medio de los alumnos sale % y deberia ser 90', v_sus;
+  end if;
+  raise notice 'CORRECTO [245]: la formula del SUS dice lo mismo en SQL que en el dominio';
+end $$;
+reset role;

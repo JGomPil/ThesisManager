@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { PendingAccountsCard } from '@/features/admin/pending-accounts-card'
 import { BackupCard } from '@/features/admin/backup-card'
 import { PlanUsageCard } from '@/features/admin/plan-usage-card'
+import { SurveySummaryCard } from '@/features/admin/survey-summary-card'
 
 const SECTIONS = [
   {
@@ -90,6 +91,8 @@ export function AdminHomePage() {
       </div>
 
       <BackupCard />
+
+      <SurveySummaryCard />
 
       <PlanUsageCard />
 
