@@ -120,6 +120,40 @@ export function WorkDetailPage() {
    * pantalla significa no preguntarlo nunca, y un motivo vacío convierte
    * «Cancelado» en la palabra que tapa cuatro cosas distintas.
    */
+  const [terminarOpen, setTerminarOpen] = React.useState(false)
+
+  /**
+   * TERMINAR: el estado final, el desenlace y el cierre, en una sola escritura.
+   *
+   * POR QUÉ ESTO EXISTE, que es una corrección de la `0040` del mismo día. El
+   * desenlace salía solo junto al desplegable de estado, y «Dar por terminado»
+   * es **otro eje**: marca `is_archived`, no toca el estado. Quien cierra un
+   * trabajo con ese botón —que es lo que hace todo el mundo, porque se llama
+   * como lo que quiere hacer— no pasaba por ningún sitio donde se le
+   * preguntara el motivo. Un campo que no se puede rellenar donde se cierra no
+   * se rellena nunca: exactamente el fallo que la `0040` venía a arreglar,
+   * reproducido por mí en la pantalla.
+   *
+   * Va en una escritura y no en tres porque son una sola decisión: si fallara
+   * la de en medio, el trabajo quedaría cerrado, con estado nuevo y sin motivo.
+   */
+  const terminar = useMutation({
+    mutationFn: (v: { statusId: string; motivo: string | null; nota: string | null }) =>
+      worksRepo.update(id!, {
+        status_id: v.statusId,
+        closure_reason: v.motivo as AcademicWorkRow['closure_reason'],
+        closure_note: v.nota,
+        is_archived: true,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.works.detail(id!) })
+      void qc.invalidateQueries({ queryKey: qk.works.all })
+      setTerminarOpen(false)
+      toast.push('success', 'Trabajo dado por terminado.')
+    },
+    onError: (e) => toast.push('error', errorMessage(e)),
+  })
+
   const setDesenlace = useMutation({
     mutationFn: (v: { motivo: string | null; nota: string | null }) =>
       worksRepo.update(id!, {
@@ -195,7 +229,16 @@ export function WorkDetailPage() {
               <Button
                 variant="outline"
                 loading={cerrar.isPending}
-                onClick={() => cerrar.mutate(!w.is_archived)}
+                onClick={() => {
+                  /* Reabrir es un clic, como siempre. Cerrar pregunta cómo
+                     acabó, salvo que ya conste todo: estado terminal Y motivo
+                     escrito. Preguntar lo que ya está contestado es la forma
+                     más rápida de que la gente aprenda a cerrar los diálogos
+                     sin leerlos. */
+                  if (w.is_archived) { cerrar.mutate(false); return }
+                  if (w.status?.is_terminal && w.closure_reason) { cerrar.mutate(true); return }
+                  setTerminarOpen(true)
+                }}
               >
                 {w.is_archived ? <><RotateCcw /> Reabrir</> : <><CircleCheckBig /> Dar por terminado</>}
               </Button>
@@ -446,6 +489,20 @@ export function WorkDetailPage() {
         </div>
       </div>
 
+      <TerminarDialog
+        open={terminarOpen}
+        onOpenChange={setTerminarOpen}
+        titulo={w.title}
+        estadoActual={w.status_id}
+        estadoEsTerminal={w.status?.is_terminal ?? false}
+        terminales={availableStatuses.filter((e) => e.is_terminal)}
+        exigeDefensa={w.work_type?.requires_defense ?? false}
+        motivo={w.closure_reason ?? null}
+        nota={w.closure_note ?? null}
+        guardando={terminar.isPending}
+        onTerminar={(statusId, motivo, nota) => terminar.mutate({ statusId, motivo, nota })}
+      />
+
       <Dialog open={archiveOpen} onOpenChange={setArchiveOpen}>
         <DialogContent>
           <DialogHeader>
@@ -466,6 +523,148 @@ export function WorkDetailPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+/**
+ * «¿Cómo acabó?»: la ventana del botón de terminar.
+ *
+ * Es una captura de datos, no una confirmación, y por eso la acción que la
+ * abre sigue siendo reversible sin preguntar nada (reabrir es un clic). La
+ * regla de esta aplicación es que lo que se pulsa sin leer se pueda deshacer;
+ * esto se puede deshacer igual, y lo que se gana a cambio es la única ocasión
+ * en que alguien se acuerda de por qué acabó un trabajo.
+ *
+ * TRES DECISIONES:
+ *
+ *  a) **El estado final se elige aquí.** «Dar por terminado» marcaba
+ *     `is_archived` y dejaba el estado en «En desarrollo», así que el trabajo
+ *     quedaba cerrado y vivo a la vez según a qué columna se mirase. Si el
+ *     tipo de trabajo no tiene ningún estado terminal en su catálogo, el
+ *     desplegable no sale y se cierra con el estado que tenga: avisar de lo
+ *     que falta en Administración no es trabajo de esta ventana.
+ *  b) **El motivo viene propuesto, no impuesto.** Un trabajo que acaba bien y
+ *     exige defensa propone «Defendido»; si no la exige, «Entregado». Se
+ *     cambia con un clic, y proponer lo probable es lo que hace que el campo
+ *     se rellene en vez de quedarse en blanco.
+ *  c) **Se puede terminar sin motivo, y el botón lo dice con todas las
+ *     letras.** Esta aplicación avisa, no impide; pero una omisión tiene que
+ *     costar leer una frase, no pasar desapercibida.
+ */
+function TerminarDialog({
+  open, onOpenChange, titulo, estadoActual, estadoEsTerminal, terminales, exigeDefensa,
+  motivo, nota, guardando, onTerminar,
+}: {
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  titulo: string
+  estadoActual: string
+  estadoEsTerminal: boolean
+  terminales: { id: string; code: string; name: string }[]
+  exigeDefensa: boolean
+  motivo: string | null
+  nota: string | null
+  guardando: boolean
+  onTerminar: (statusId: string, motivo: string | null, nota: string | null) => void
+}) {
+  /* El estado propuesto: el que ya tiene si es terminal; si no, el primero de
+     los terminales del tipo —que el catálogo ordena, así que «Finalizado» va
+     antes que «Cancelado»— y, si no hay ninguno, el actual tal cual. */
+  const propuesto = estadoEsTerminal ? estadoActual : terminales[0]?.id ?? estadoActual
+  const [estado, setEstado] = React.useState(propuesto)
+  const [elegido, setElegido] = React.useState(motivo ?? '')
+  const [texto, setTexto] = React.useState(nota ?? '')
+
+  React.useEffect(() => {
+    if (!open) return
+    setEstado(propuesto)
+    setTexto(nota ?? '')
+    if (motivo !== null) { setElegido(motivo); return }
+    /* La propuesta de motivo depende del estado elegido, y solo se propone
+       para el final bueno: de un «Cancelado» no se puede adivinar si fue
+       abandono, cambio de tema o baja, y adivinarlo mal es peor que no
+       proponer nada, porque se queda escrito. */
+    const code = terminales.find((e) => e.id === propuesto)?.code
+    setElegido(code === 'FINALIZADO' ? (exigeDefensa ? 'DEFENDIDO' : 'ENTREGADO') : '')
+  }, [open, propuesto, motivo, nota, terminales, exigeDefensa])
+
+  const pista = MOTIVOS_DE_CIERRE.find((m) => m.valor === elegido)?.pista
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>¿Cómo acabó «{titulo}»?</DialogTitle>
+          <DialogDescription>
+            El trabajo deja de contar como vivo en el panel y en los informes, y se puede reabrir
+            cuando quieras. Lo que no vuelve es esto: dentro de dos años, «cancelado» a secas no
+            distingue un abandono de un cambio de dirección.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          {terminales.length > 0 && (
+            <div className="space-y-1.5">
+              <Label htmlFor="estado-final">Estado final</Label>
+              <Select id="estado-final" value={estado} onChange={(e) => setEstado(e.target.value)}>
+                {terminales.map((e) => (
+                  <option key={e.id} value={e.id}>{e.name}</option>
+                ))}
+                {!terminales.some((e) => e.id === estado) && (
+                  <option value={estado}>Dejarlo como está</option>
+                )}
+              </Select>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="motivo-cierre">Desenlace</Label>
+            <Select
+              id="motivo-cierre"
+              value={elegido}
+              onChange={(e) => setElegido(e.target.value)}
+            >
+              <option value="">Sin indicar</option>
+              {MOTIVOS_DE_CIERRE.map((m) => (
+                <option key={m.valor} value={m.valor}>{m.rotulo}</option>
+              ))}
+            </Select>
+            {pista && <p className="text-xs text-muted-foreground">{pista}</p>}
+          </div>
+
+          {elegido !== '' && (
+            <div className="space-y-1.5">
+              <Input
+                aria-label="Nota sobre el desenlace"
+                placeholder="Matiz, en una línea (opcional)"
+                maxLength={300}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Esta nota <strong>la lee también el alumno</strong>, como toda la ficha. Lo que no
+                se le pueda decir a la cara va en las notas privadas de una reunión.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button
+            loading={guardando}
+            onClick={() => onTerminar(
+              estado,
+              elegido === '' ? null : elegido,
+              texto.trim() === '' ? null : texto.trim(),
+            )}
+          >
+            <CircleCheckBig />
+            {elegido === '' ? 'Terminar sin indicar el motivo' : 'Dar por terminado'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
