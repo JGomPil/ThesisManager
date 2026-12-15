@@ -306,7 +306,26 @@ del mismo trabajo.
   datos**. El reparto lo hace un workflow con un token acotado, nunca `service_role`: ver
   SECURITY.md §5.2.tertricies.
 - `activity_logs`: `work_id`, `actor_id`, `action`, `entity_type`, `entity_id`, `diff jsonb`.
-  Alimentado por *triggers* en las tablas relevantes.
+  **Está vacía: no la escribe nadie.** Este documento decía durante meses que la alimentaban
+  *triggers* «en las tablas relevantes», y no era verdad —no existe ninguno—; el guarda
+  `check:columnas` repetía el mismo motivo falso para disculpar dos de sus columnas, con lo que
+  acabó tapando justo el hueco que decía explicar. Lo que de verdad hacía falta guardar —cómo
+  transcurre un trabajo— es `work_history` (`0039`), que sí se escribe. Esta se queda como idea de
+  auditoría sin implementar: el día que se decida, o se llena o se borra.
+- `work_history` (`0039`): **un cambio por fila** —`work_id`, `field`, `old_value`, `new_value`,
+  `changed_by`, `changed_at`— de los ocho campos que marcan cómo transcurre un trabajo: estado,
+  las cuatro fechas, el progreso académico, el archivado y la papelera. **Es lo único de esta base
+  que no se puede reconstruir después**: el resto de columnas guardan el valor de hoy, así que
+  mover el fin previsto de junio a septiembre borra junio para siempre. Sin esto no se puede
+  contestar cuánto se retrasan los TFM ni cuánto duran en revisión. La escribe un disparador
+  `AFTER INSERT OR UPDATE` —`security definer` **por necesidad**: la tabla no tiene política de
+  `insert`, de modo que un disparador normal haría fallar la edición del trabajo— y el alta también
+  deja fila, porque sin punto de partida la serie no dice desde cuándo. `status` guarda el **código**
+  del estado y no su nombre: el catálogo se renombra desde Administración y el código es inmutable
+  (`0020`), así que es lo único que significará lo mismo dentro de tres años. **No se purga**, al
+  revés que la intención escrita en el índice de `activity_logs`: una ventana de 24 meses se comería
+  la primera promoción. Solo la lee quien administra el grupo (`app.is_admin_of_work`). Consultas
+  listas en `docs/EXPORTACION.md` §7.
 - `templates` (**`work_type_id`** ▸ `work_types`) + `template_tasks` (`offset_days`,
   `duration_days`, `order_index`, `parent_index`): plantillas de planificación por tipo de trabajo.
 - `system_settings`: clave/valor `jsonb` por organización.

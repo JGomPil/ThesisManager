@@ -180,7 +180,62 @@ group by pr.full_name, ay.code, wt.short_name
 order by pr.full_name, ay.code desc nulls last;
 ```
 
-## 7. Volcar a CSV desde `psql`
+## 7. Cómo transcurren los trabajos (serie temporal, `0039`)
+
+`work_history` guarda **un cambio por fila**: estado, fechas previstas, progreso y cierre, con la
+fecha en que se cambió y quién lo hizo. Es lo que permite responder «¿cuánto se retrasan de media
+los TFM?» o «¿cuánto tiempo pasan en revisión?», que con las columnas del trabajo no se puede
+contestar, porque guardan el valor de hoy. **Solo la lee quien administra el grupo.**
+
+> Estas dos consultas son para **estudio y seguimiento interno**. Si alguna vez salen de la
+> plataforma para una publicación, salen seudonimizadas (la segunda ya lo está) y agregadas: con un
+> grupo pequeño, «el TFG dirigido por X en 2027» identifica a una persona aunque no lleve su nombre.
+> Ver `SECURITY.md` §8.
+
+**7.1. Cuánto se mueve el fin previsto, trabajo a trabajo**
+
+```sql
+select
+  w.title                                   as "Título",
+  wt.short_name                             as "Tipo",
+  ay.code                                   as "Curso",
+  min(h.old_value::date)                    as "Primer fin previsto",
+  max(h.new_value::date)                    as "Último fin previsto",
+  count(*)                                  as "Veces que se movió",
+  max(h.new_value::date) - min(h.old_value::date) as "Días de desplazamiento"
+from work_history h
+join academic_works w  on w.id  = h.work_id
+join work_types     wt on wt.id = w.work_type_id
+left join academic_years ay on ay.id = w.academic_year_id
+where h.field = 'expected_end_date'
+  and h.old_value is not null
+group by w.id, w.title, wt.short_name, ay.code
+order by "Días de desplazamiento" desc nulls last;
+```
+
+**7.2. Cuánto dura cada estado (seudonimizada, sin títulos ni nombres)**
+
+El trabajo sale como un identificador corto y estable, no como su título: un título lleva el nombre
+del tema y, con él, el de la persona. `lead(...)` empareja cada cambio con el siguiente, así que la
+última fila de cada trabajo —el estado en el que está ahora— tiene duración nula a propósito.
+
+```sql
+select
+  left(md5(h.work_id::text), 8) as "Trabajo",
+  wt.short_name                 as "Tipo",
+  h.new_value                   as "Estado",
+  h.changed_at::date            as "Desde",
+  (lead(h.changed_at) over (partition by h.work_id order by h.changed_at))::date as "Hasta",
+  (lead(h.changed_at) over (partition by h.work_id order by h.changed_at))::date
+    - h.changed_at::date        as "Días en ese estado"
+from work_history h
+join academic_works w  on w.id  = h.work_id
+join work_types     wt on wt.id = w.work_type_id
+where h.field = 'status'
+order by "Trabajo", "Desde";
+```
+
+## 8. Volcar a CSV desde `psql`
 
 El SQL Editor de Supabase descarga el resultado en CSV con un botón, y para una consulta suelta
 es lo más rápido. Para automatizarlo:

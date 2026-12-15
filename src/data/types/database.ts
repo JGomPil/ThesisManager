@@ -634,6 +634,33 @@ export type ProfileAccessRow = {
   last_seen_at: string
 }
 
+/**
+ * Un cambio de estado, de fecha prevista, de progreso o de cierre de un trabajo
+ * (migración 0039).
+ *
+ * ES LO ÚNICO QUE NO SE PUEDE RECONSTRUIR DESPUÉS. El resto de la base guarda
+ * el valor de hoy: cuando la dirección mueve el fin previsto de junio a
+ * septiembre, la fecha vieja se sobreescribe y no queda en ningún sitio. Una
+ * columna que falta se añade mañana; una serie temporal que no se ha ido
+ * escribiendo, no.
+ *
+ * La escribe un disparador, no la aplicación: aquí no hay ninguna función de
+ * escritura, y es deliberado (ver la cabecera de la migración). `field`
+ * `status` guarda el **código** del estado, no su nombre, porque el catálogo se
+ * puede renombrar y el código es inmutable desde la `0020`.
+ */
+export type WorkHistoryRow = {
+  id: string
+  work_id: string
+  field:
+    | 'status' | 'start_date' | 'expected_end_date' | 'actual_end_date'
+    | 'defense_date' | 'progress' | 'archived' | 'deleted_at'
+  old_value: string | null
+  new_value: string | null
+  changed_by: string | null
+  changed_at: string
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -684,6 +711,9 @@ export type Database = {
       // aquí desde la aplicación, no falla la compilación: devuelve cero filas o
       // un error de privilegios.
       profile_access: Table<ProfileAccessRow, Auto<ProfileAccessRow, 'last_seen_at'>>
+      // Igual que la anterior: de lectura para el cliente. Aquí la escribe un
+      // disparador (0039), así que ni siquiera hay una función que llamar.
+      work_history: Table<WorkHistoryRow, Auto<WorkHistoryRow, 'id' | 'old_value' | 'new_value' | 'changed_by' | 'changed_at'>>
     }
     Views: Record<string, never>
     Functions: {

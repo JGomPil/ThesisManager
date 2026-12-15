@@ -121,6 +121,7 @@ Catálogos (`work_types`…) | cualquier autenticado de la organización | **sol
 `document_types` (0021) | autenticado de la organización, o los globales | **`ADMIN`/`OWNER`**: los propios por completo, los globales **solo UPDATE** (renombrar y retirar, no borrar); `organization_id` inmutable (*trigger*) |
 `work_type_statuses` (0021) | cualquier autenticado | **`ADMIN`/`OWNER`** de la organización del tipo de trabajo, o de cualquiera si el tipo es global (`app.can_manage_work_type`) |
 `profile_access` (0038) | `app.puede_ver_el_acceso(user_id)`: uno mismo, los **alumnos activos** de los trabajos que uno dirige, y lo que administre un admin | **nadie**: no hay política de escritura. La marca la pone `public.registrar_acceso()`, sin parámetros |
+`work_history` (0039) | `app.is_admin_of_work(work_id)`: solo la administración del grupo | **nadie**: la escribe un disparador `security definer`, que es lo que le permite escribir en una tabla sin política de `insert` |
 `keepalive` | **`anon` y `authenticated`: `USING (true)`** | nadie |
 
 La restricción del UPDATE de tareas por parte del estudiante (solo `status`) se implementa con un
@@ -1457,6 +1458,51 @@ espejo, la tabla diría «Nunca ha entrado» de gente de la que no sabe nada, qu
 falsa de la decisión 2 por otro camino. Por lo mismo, mientras la `0038` no esté aplicada el
 repositorio devuelve `null` y **no se dibuja la columna**: una lista vacía habría pintado «Nunca ha
 entrado» en todas las filas durante el rato que va del despliegue al pegado de la migración.
+
+### 5.2.octotricies · Un fallo que no se puede arreglar después
+
+Todas las secciones anteriores hablan de fallos que se arreglan: una política mal puesta se
+corrige, una columna sin dueño se le asigna, un enlace roto se reescribe. La `0039` existe por una
+clase distinta: **si el disparador de `work_history` no está, no pasa nada visible**. La aplicación
+funciona igual, nadie ve un error, ninguna pantalla queda vacía — y dentro de tres años la serie
+temporal no existe, porque el valor viejo se sobreescribió el día que alguien movió la fecha. No
+hay recuperación posible, ni desde la copia de seguridad: lo que falta nunca llegó a escribirse.
+
+De ahí que sea la comprobación **29** de `verify.sql` y no un comentario: es la única pieza de este
+sistema cuyo fallo se paga con datos que no vuelven. Y por eso la prueba `[224]` mira **filas
+escritas** y no ausencia de excepciones (el error de método del que avisa `supabase/tests/README.md`,
+por cuarta vez en este proyecto).
+
+Tres decisiones de seguridad, dos de ellas ya conocidas de la `0038`:
+
+1. **`security definer` por necesidad, no por costumbre.** La tabla no tiene política de `insert`
+   —la historia no la escribe nadie a mano, ni quien puede leerla (`[228]`)—, así que un disparador
+   que corriese con los permisos de quien edita el trabajo chocaría contra esa ausencia y **haría
+   fallar la edición entera**: nadie podría cambiar una fecha. Es el caso en el que las dos
+   decisiones se sostienen la una a la otra, y conviene verlo junto para no «arreglar» ninguna de
+   las dos por separado.
+2. **El estado se guarda por su código.** `work_statuses` se renombra desde Administración → con el
+   nombre guardado, la misma serie diría «Finalizado» en 2027 y «Cerrado» en 2029 como si fueran
+   dos estados distintos, y nadie podría notarlo. El `code` es inmutable por *trigger* desde la
+   `0020`. La prueba `[226]` renombra el catálogo y comprueba que el pasado no se reescribe.
+3. **Solo la lee quien administra el grupo**, no la dirección del trabajo (`[229]`). Es la opción
+   estrecha a propósito: ensanchar una política después es fácil; estrecharla cuando la gente ya
+   cuenta con ella, no. La historia no lleva texto libre ni datos académicos, pero sí dice **quién**
+   movió **qué** y **cuándo**, y eso, leído por el trabajo entero, alimenta discusiones que no
+   ayudan a nadie a terminar una tesis.
+
+Y una decisión que no es de seguridad pero se paga igual de cara: **no se purga**. El índice de
+`activity_logs` lleva escrito «purga a 24 meses» desde la `0002`; si esa intención se cumpliera
+aquí, se comería la primera promoción justo antes de poder estudiarla. Si algún día hace falta
+recortar, que sea una decisión escrita y no el efecto secundario de un comentario heredado.
+
+**Sobre el uso de estos datos.** Se recogen para gestión académica y son, de paso, lo que permitiría
+estudiar en unos años cómo transcurren los trabajos del grupo. Eso es un **cambio de finalidad**: si
+alguna vez salen de la plataforma para una publicación, salen seudonimizados y agregados, con el
+visto bueno del comité de ética de la investigación de la UVa, y no antes. Con un grupo pequeño,
+«el TFG dirigido por X en 2027» identifica a una persona aunque no lleve su nombre: por eso la
+consulta §7.2 de `docs/EXPORTACION.md` ya sale sin títulos y sin nombres, y por eso no se ha añadido
+ni un solo dato que solo sirva para el estudio.
 
 ## 6. Autenticación y alta de usuarios
 

@@ -45,9 +45,16 @@ import re, io, glob, subprocess, sys
 # Cada una con el motivo; sin motivo no se admite ninguna.
 # -----------------------------------------------------------------------------
 ACEPTADAS = {
-    # Las escribe la propia base y no hay —todavía— pantalla que las lea.
-    'activity_logs.actor_id':        'lo escribe el disparador de auditoria; no hay pantalla de actividad',
-    'activity_logs.diff':            'lo escribe el disparador de auditoria; no hay pantalla de actividad',
+    # `activity_logs` esta VACIA: la 0002 la creo y nunca se escribio ni un
+    # disparador. El motivo que habia aqui -«lo escribe el disparador de
+    # auditoria»- era falso, y una excepcion con un motivo equivocado es peor
+    # que una sin motivo, porque cierra la pregunta: estuvo disculpando durante
+    # meses justo el hueco que decia explicar. Lo que de verdad hacia falta
+    # guardar -como transcurre un trabajo- es la 0039, `work_history`, y esa si
+    # se escribe. `activity_logs` se queda como idea de auditoria sin
+    # implementar; el dia que se decida, o se llena o se borra la tabla.
+    'activity_logs.actor_id':        'tabla de auditoria que NO escribe nadie (ver cabecera de la 0039)',
+    'activity_logs.diff':            'idem: la tabla esta vacia desde la 0002',
     'invitations.accepted_user_id':  'lo rellena el alta al entrar por primera vez (0006)',
     'keepalive.note':                'tabla de latido para que Supabase no pause el proyecto',
 
@@ -89,6 +96,17 @@ ACEPTADAS = {
 # ya permite y la interfaz no ofrece.
 # -----------------------------------------------------------------------------
 PENDIENTES = {
+    # LA HISTORIA DEL TRABAJO (0039). Se escribe desde el 15-12-2026 y todavia
+    # no la lee ninguna pantalla: hoy se consulta en SQL (docs/EXPORTACION.md
+    # §7, dos consultas que `check:export` ejecuta de verdad en cada despliegue,
+    # asi que no son documentacion muerta). Es un hueco DELIBERADO y con fecha:
+    # la serie no se puede reconstruir despues, asi que se empieza a escribir
+    # ahora y la pantalla -«esta fecha se ha movido dos veces»- llegara cuando
+    # haya datos que ensenar. Cuando llegue, estas cuatro salen de aqui.
+    'work_history.changed_at': 'historia del trabajo (0039): se consulta en SQL, todavia sin pantalla',
+    'work_history.changed_by': 'idem',
+    'work_history.old_value':  'idem',
+    'work_history.new_value':  'idem',
     # `comments.parent_comment_id` y `tasks.milestone_id` salieron de esta lista
     # el 11-11-2026 (migraciones 0035 y 0036): ya se responde a un comentario
     # concreto y una tarea cuelga de su hito.

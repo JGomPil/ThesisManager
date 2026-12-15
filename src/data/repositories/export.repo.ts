@@ -18,8 +18,13 @@ import { supabase } from '@/lib/supabase'
  *    la misma razón que el informe imprimible no las lleva: cambiar de soporte
  *    cambia quién acaba leyéndolo. El volcado completo sí las incluye, y ese se
  *    guarda en la unidad institucional.
- *  · `notifications` y `activity_logs`: ruido para reconstruir nada, y el
- *    segundo se purga a los 24 meses por diseño.
+ *  · `notifications` y `activity_logs`. La segunda está vacía: nunca llegó a
+ *    escribirse (ver la cabecera de la `0039`). La historia de los trabajos, que
+ *    es lo que de verdad hacía falta guardar, sí se lleva: `work_history`.
+ *  · `profile_access` (0038): el último acceso de cada persona. Se queda fuera
+ *    por lo mismo que las notas privadas —cambiar de soporte cambia quién acaba
+ *    leyéndolo—, y porque no sirve para reconstruir nada: lo que se perdería es
+ *    una fecha que se vuelve a escribir sola la próxima vez que cada uno entre.
  *  · Los ficheros de Storage. Son enlaces y documentos que, por diseño, viven
  *    en la nube institucional (`FREE_TIER.md` §5.6).
  *
@@ -41,6 +46,11 @@ const TABLAS = [
   'comments',
   'templates', 'template_tasks', 'template_files',
   'invitations',
+  // La historia de cada trabajo (0039). SE LLEVA A PROPOSITO, y es la unica
+  // tabla de esta lista que no se puede volver a generar: el resto son datos
+  // que siguen en la base, y esta es una serie temporal que, si se pierde, no
+  // se reconstruye. Son fechas y codigos de estado, sin texto libre.
+  'work_history',
 ] as const
 
 const TECHO = 10000
@@ -57,7 +67,7 @@ export const exportRepo = {
    * Devuelve el JSON ya serializado, además del resumen que la pantalla
    * necesita para poder decir la verdad sobre lo que se ha descargado.
    *
-   * Las tablas se piden una a una y en serie a propósito: son treinta y una
+   * Las tablas se piden una a una y en serie a propósito: son treinta y dos
    * peticiones de una acción manual, y hacerlas en paralelo solo serviría para
    * acercarse a los límites de un plan gratuito por ahorrar dos segundos en
    * algo que se hace una vez al trimestre.
@@ -101,7 +111,8 @@ export const exportRepo = {
           + 'del grupo obtiene los datos del grupo; cualquier otra persona, los de sus trabajos.',
         no_incluye: [
           'meeting_private_notes (deliberado: es la tabla mas sensible y este fichero sale de la plataforma)',
-          'notifications y activity_logs',
+          'notifications y activity_logs (esta ultima, vacia: nunca se escribio)',
+          'profile_access: el ultimo acceso de cada persona (se reescribe solo al entrar)',
           'los ficheros de Storage y el esquema de la base de datos',
           'los usuarios de autenticacion (auth.users)',
         ],

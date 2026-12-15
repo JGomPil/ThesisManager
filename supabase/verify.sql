@@ -608,6 +608,46 @@ with comprobaciones as (
               else 'una sola politica, de lectura, y la marca la pone registrar_acceso()' end
 
   union all
+  -- 5.novodecies La 0039: la historia del trabajo. ES LA COMPROBACION MAS
+  --              IMPORTANTE DE ESTA LISTA, porque es el unico fallo que no se
+  --              puede arreglar despues: si el disparador no esta, la
+  --              aplicacion funciona igual, nadie ve ningun error y dentro de
+  --              tres anos la serie temporal simplemente no existe —el valor
+  --              viejo se sobreescribio el dia que alguien movio la fecha—.
+  --              Se mira tambien que siga siendo `security definer`: sin eso no
+  --              podria escribir en una tabla sin politica de insert y lo que
+  --              fallaria seria la edicion del trabajo.
+  select 29, 'migracion 0039: la historia del trabajo se escribe sola',
+         case when to_regclass('public.work_history') is not null
+                   and (select relrowsecurity from pg_class
+                         where oid = to_regclass('public.work_history'))
+                   and (select coalesce(string_agg(polcmd::text, ''), '') from pg_policy
+                         where polrelid = to_regclass('public.work_history')) = 'r'
+                   and exists (select 1 from pg_trigger
+                                where tgrelid = 'public.academic_works'::regclass
+                                  and tgname = 'academic_works_historia'
+                                  and tgtype & 4 = 4 and tgtype & 16 = 16 and tgtype & 2 = 0)
+                   and coalesce((select p.prosecdef from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'app'
+                                    and p.proname = 'registrar_historia_del_trabajo'), false)
+              then 'OK' else 'FALLO' end,
+         case when to_regclass('public.work_history') is null then 'falta la 0039'
+              when not exists (select 1 from pg_trigger
+                                where tgrelid = 'public.academic_works'::regclass
+                                  and tgname = 'academic_works_historia')
+                then 'FALTA EL DISPARADOR: no se esta guardando ninguna historia, y no se recupera'
+              when not exists (select 1 from pg_trigger
+                                where tgrelid = 'public.academic_works'::regclass
+                                  and tgname = 'academic_works_historia'
+                                  and tgtype & 4 = 4 and tgtype & 16 = 16 and tgtype & 2 = 0)
+                then 'EL DISPARADOR NO ES AFTER INSERT OR UPDATE: faltan altas o faltan cambios'
+              when exists (select 1 from pg_policy
+                            where polrelid = to_regclass('public.work_history') and polcmd <> 'r')
+                then 'HAY POLITICA DE ESCRITURA EN work_history: la historia se puede retocar'
+              else (select count(*)::text || ' cambios guardados' from work_history) end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE
