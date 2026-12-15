@@ -69,6 +69,7 @@ mediante RLS: el frontend es código público y no protege nada por sí mismo.
 [`BACKUP.md`](BACKUP.md) | Copias de seguridad, restauración y exportación |
 [`docs/EXPORTACION.md`](docs/EXPORTACION.md) | Consultas SQL de exportación con los catálogos resueltos |
 [`docs/ESTUDIO.md`](docs/ESTUDIO.md) | Protocolo del estudio de docencia: preguntas, variables, análisis y ética |
+[`docs/ARTICULO-HERRAMIENTA.md`](docs/ARTICULO-HERRAMIENTA.md) | Borrador del artículo de herramienta (SoftwareX/JOSS) |
 [`ROADMAP.md`](ROADMAP.md) | Fases y criterios de aceptación |
 [`supabase/tests/README.md`](supabase/tests/README.md) | Pruebas de seguridad del modelo de datos |
 

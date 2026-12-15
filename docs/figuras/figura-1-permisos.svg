@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 742" width="1180" height="742" role="img">
+  <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa3ab"/></marker></defs>
+  <rect width="1180" height="742" fill="#ffffff"/>
+  <rect x="40" y="34" width="236" height="92" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.8"/>
+  <text x="158" y="68" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#1a1a1a" text-anchor="middle">M.</text>
+  <text x="158" y="90" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">one account</text>
+  <text x="158" y="110" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">no global role</text>
+  <rect x="560" y="18" width="340" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="580" y="48" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="start">P1 · Undergraduate project</text>
+  <text x="580" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">her role here: supervisor</text>
+  <path d="M 276 80 Q 416.0 50.44 556 54" fill="none" stroke="#9aa3ab" stroke-width="1.4" marker-end="url(#punta)"/>
+  <rect x="560" y="108" width="340" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="580" y="138" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="start">P2 · Master’s thesis</text>
+  <text x="580" y="160" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">her role here: co-supervisor</text>
+  <path d="M 276 80 Q 416.0 111.64 556 144" fill="none" stroke="#9aa3ab" stroke-width="1.4" marker-end="url(#punta)"/>
+  <rect x="560" y="198" width="340" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="580" y="228" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="start">P3 · Doctoral thesis (her own)</text>
+  <text x="580" y="250" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">her role here: doctoral candidate</text>
+  <path d="M 276 80 Q 416.0 172.84 556 234" fill="none" stroke="#9aa3ab" stroke-width="1.4" marker-end="url(#punta)"/>
+  <text x="40" y="176" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#5c6670" text-anchor="start">In each project she can:</text>
+  <path d="M 47 206 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="211" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#5c6670" text-anchor="start">yes</text>
+  <circle cx="54" cy="236" r="7.5" fill="none" stroke="#1f4e79" stroke-width="2"/><path d="M 54 228.5 A 7.5 7.5 0 0 1 54 243.5 Z" fill="#1f4e79"/>
+  <text x="76" y="241" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#5c6670" text-anchor="start">only her own</text>
+  <path d="M 48 260 l 12 12 M 60 260 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="76" y="271" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#5c6670" text-anchor="start">no</text>
+  <rect x="40" y="318" width="1120" height="412" rx="6" fill="#ffffff" stroke="#9aa3ab" stroke-width="1.2"/>
+  <rect x="40" y="318" width="1120" height="62" fill="#f4f6f8" stroke="none"/>
+  <text x="660.0" y="346" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="middle">P1</text>
+  <text x="660.0" y="366" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">supervisor</text>
+  <text x="860.0" y="346" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="middle">P2</text>
+  <text x="860.0" y="366" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">co-supervisor</text>
+  <text x="1060.0" y="346" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1a1a1a" text-anchor="middle">P3</text>
+  <text x="1060.0" y="366" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">student</text>
+  <line x1="40" y1="380" x2="1160" y2="380" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="60" y="410.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Manage the plan: tasks, milestones, dependencies</text>
+  <path d="M 653.0 405.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 405.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1060.0" cy="405.0" r="7.5" fill="none" stroke="#1f4e79" stroke-width="2"/><path d="M 1060.0 397.5 A 7.5 7.5 0 0 1 1060.0 412.5 Z" fill="#1f4e79"/>
+  <line x1="40" y1="430" x2="1160" y2="430" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="460.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Read private supervision notes</text>
+  <path d="M 653.0 455.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 455.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 1054.0 449.0 l 12 12 M 1066.0 449.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="40" y1="480" x2="1160" y2="480" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Validate deliverables</text>
+  <path d="M 653.0 505.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 505.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 1054.0 499.0 l 12 12 M 1066.0 499.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="40" y1="530" x2="1160" y2="530" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="560.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Add or remove participants</text>
+  <path d="M 653.0 555.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 854.0 549.0 l 12 12 M 866.0 549.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 1054.0 549.0 l 12 12 M 1066.0 549.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="40" y1="580" x2="1160" y2="580" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="610.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Write the academic content of the project</text>
+  <path d="M 653.0 605.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 605.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 1053.0 605.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="40" y1="630" x2="1160" y2="630" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Change the status and the official dates</text>
+  <path d="M 653.0 655.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 655.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 1054.0 649.0 l 12 12 M 1066.0 649.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="40" y1="680" x2="1160" y2="680" stroke="#e3e7ea" stroke-width="1"/>
+  <text x="60" y="710.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Set the academic progress judgement</text>
+  <path d="M 653.0 705.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 853.0 705.0 l 5 5.5 l 9.5 -11" fill="none" stroke="#1f4e79" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 1054.0 699.0 l 12 12 M 1066.0 699.0 l -12 12" fill="none" stroke="#9b2c2c" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="560" y1="318" x2="560" y2="730" stroke="#9aa3ab" stroke-width="1"/>
+  <line x1="760" y1="318" x2="760" y2="730" stroke="#9aa3ab" stroke-width="1"/>
+  <line x1="960" y1="318" x2="960" y2="730" stroke="#9aa3ab" stroke-width="1"/>
+</svg>

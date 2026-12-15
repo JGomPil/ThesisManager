@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560" role="img">
+  <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa3ab"/></marker></defs>
+  <rect width="1180" height="560" fill="#ffffff"/>
+  <rect x="40" y="60" width="320" height="340" rx="6" fill="#ffffff" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="60" y="92" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1a1a1a" text-anchor="start">Browser</text>
+  <text x="60" y="114" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">public code · public key</text>
+  <rect x="60" y="140" width="280" height="56" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="76" y="164" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Screens (React)</text>
+  <text x="76" y="183" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">features/</text>
+  <rect x="60" y="210" width="280" height="56" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="76" y="234" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Pure domain, with tests</text>
+  <text x="76" y="253" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">domain/</text>
+  <rect x="60" y="280" width="280" height="56" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="76" y="304" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#1a1a1a" text-anchor="start">Data access</text>
+  <text x="76" y="323" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">data/</text>
+  <text x="60" y="368" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">Static files on GitHub Pages</text>
+  <text x="60" y="388" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">no application server</text>
+  <text x="470" y="26" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="middle">THE SECURITY</text>
+  <text x="470" y="45" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f4e79" text-anchor="middle">BOUNDARY</text>
+  <line x1="470" y1="58" x2="470" y2="470" stroke="#1f4e79" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="470" y="500" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">everything on the left is public</text>
+  <text x="470" y="520" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">and decides nothing</text>
+  <path d="M 362 250 L 560 250" fill="none" stroke="#5c6670" stroke-width="1.4" marker-end="url(#punta)"/>
+  <rect x="417.5" y="222" width="87.0" height="22" rx="3" fill="#ffffff" stroke="#ffffff" stroke-width="1.2"/>
+  <text x="461" y="238" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="middle">REST + JWT</text>
+  <rect x="560" y="60" width="580" height="400" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.8"/>
+  <text x="584" y="92" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1a1a1a" text-anchor="start">PostgreSQL (Supabase)</text>
+  <text x="584" y="114" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">this is where it is decided who sees what</text>
+  <rect x="584" y="136" width="532" height="54" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="604" y="159" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start">Row-level security policies</text>
+  <text x="604" y="178" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">99 policies over 44 tables</text>
+  <rect x="584" y="204" width="532" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="604" y="227" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start">Helper functions in the «app» schema</text>
+  <text x="604" y="246" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">80 SECURITY DEFINER functions,</text>
+  <text x="604" y="263" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">with a fixed search_path</text>
+  <rect x="584" y="292" width="532" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="604" y="315" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start">Triggers</text>
+  <text x="604" y="334" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">project history, edit scope,</text>
+  <text x="604" y="351" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">catalogue codes kept immutable</text>
+  <rect x="584" y="380" width="532" height="72" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="604" y="403" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a" text-anchor="start">Numbered migrations</text>
+  <text x="604" y="422" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">42, each asserting its own</text>
+  <text x="604" y="439" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="start">postconditions</text>
+  <text x="584" y="494" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">244 security assertions on every deployment</text>
+  <text x="584" y="514" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">a 32-row query verifies a live installation</text>
+</svg>
