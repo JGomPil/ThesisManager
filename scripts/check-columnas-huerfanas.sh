@@ -78,6 +78,14 @@ ACEPTADAS = {
     'document_versions.reviewer_id': 'idem; la ficha enseña el nombre del revisor, no la columna',
     'document_comments.version_id':  'la escribe documents.repo al comentar una version',
 
+    # La encuesta (0041). La escribe `surveys.repo` en el `insert`, y la
+    # pantalla NO la enseña jamas a proposito: ensenar quien contesto que es
+    # exactamente lo que el formulario promete que no pasa. Quien administra
+    # lee las respuestas por SQL (docs/EXPORTACION.md §9), no por una pantalla,
+    # y eso tambien es a proposito: una pantalla que enseñe respuestas por
+    # persona es la que un dia alguien deja abierta en una reunion.
+    'survey_responses.respondent_id': 'la escribe surveys.repo; la pantalla no enseña NUNCA quien contesto (0041)',
+
     # Avisos (0032). Las dos primeras las escribe la BASE -la funcion de fechas
     # y el reparto-, nunca una pantalla, y es justo lo que las hace servir: si
     # las escribiera el cliente, un recordatorio se podria repetir o marcarse

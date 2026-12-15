@@ -351,6 +351,20 @@ del mismo trabajo.
   revés que la intención escrita en el índice de `activity_logs`: una ventana de 24 meses se comería
   la primera promoción. Solo la lee quien administra el grupo (`app.is_admin_of_work`). Consultas
   listas en `docs/EXPORTACION.md` §7.
+- `survey_responses` (`0041`): la **encuesta al cerrar un trabajo**. Una fila por persona y trabajo
+  (`UNIQUE (work_id, respondent_id)`), con los diez ítems del *System Usability Scale* y cinco de
+  utilidad percibida **en crudo**, de 1 a 5 —la corrección de signo de los ítems negativos se hace
+  al calcular, nunca al guardar: un error de signo sobre el dato ya corregido no se deshace—, un
+  comentario libre de hasta 2000 caracteres y `consentimiento boolean` con `CHECK (consentimiento)`,
+  de modo que **una fila sin consentimiento no se puede escribir**. Quince ítems `NOT NULL` a
+  propósito: a una respuesta a la que le falta un ítem del SUS no se le puede calcular la
+  puntuación, así que sería una fila que hay que descartar. **Se contesta una vez y no se puede
+  reescribir**: no hay política de `update` ni de `delete` para nadie, tampoco para quien
+  administra. La lee quien administra el grupo y quien contestó, la suya; **la dirección del trabajo
+  no ve nada**, ni las respuestas de su estudiante ni que las haya contestado. Quién puede contestar
+  lo decide `app.puede_contestar_la_encuesta(work, rol)` —trabajo cerrado y participación activa con
+  ese papel— y la pantalla pregunta por `public.mi_papel_en_la_encuesta(work)`, que es la misma
+  regla en una sola llamada. Consultas en `docs/EXPORTACION.md` §9, con la tasa de respuesta.
 - `templates` (**`work_type_id`** ▸ `work_types`) + `template_tasks` (`offset_days`,
   `duration_days`, `order_index`, `parent_index`): plantillas de planificación por tipo de trabajo.
 - `system_settings`: clave/valor `jsonb` por organización.

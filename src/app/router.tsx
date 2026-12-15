@@ -18,6 +18,7 @@ import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { WorksListPage } from '@/features/works/works-list-page'
 import { WorkDetailPage } from '@/features/works/work-detail-page'
+import { SurveyPage } from '@/features/surveys/survey-page'
 
 /**
  * EL RESTO SE DESCARGA AL ENTRAR EN ÉL, y no antes.
@@ -138,6 +139,11 @@ export function Router() {
             />
             <Route path="trabajos/:id" element={<WorkDetailPage />} />
             <Route path="trabajos/:id/editar" element={<WorkFormPage />} />
+            {/* La encuesta de un trabajo cerrado (`0041`). Dirección propia
+                porque es a donde apunta el aviso, y pantalla y no ventana
+                porque son dieciséis ítems. Quién puede contestarla no lo
+                decide esta ruta: lo decide la base. */}
+            <Route path="trabajos/:id/encuesta" element={<SurveyPage />} />
             <Route path="calendario" element={<CalendarPage />} />
             {/* Los informes NO llevan guarda de administración: cada cual ve los
                 indicadores de sus propios trabajos, que es lo que RLS le

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Archive, Check, CircleCheckBig, Pencil, RotateCcw } from 'lucide-react'
+import { AlertTriangle, Archive, Check, CircleCheckBig, ClipboardList, Pencil, RotateCcw } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { PageHeader } from '@/app/layout/app-shell'
@@ -20,6 +20,7 @@ import { useToast } from '@/components/ui/toast'
 import { qk } from '@/lib/query-keys'
 import { errorMessage } from '@/lib/supabase'
 import { worksRepo } from '@/data/repositories/works.repo'
+import { surveysRepo } from '@/data/repositories/surveys.repo'
 import type { AcademicWorkRow } from '@/data/types/database'
 import { tasksRepo } from '@/data/repositories/tasks.repo'
 import { useWorkStatuses, useWorkTypeStatuses } from '@/hooks/use-catalogs'
@@ -121,6 +122,25 @@ export function WorkDetailPage() {
    * «Cancelado» en la palabra que tapa cuatro cosas distintas.
    */
   const [terminarOpen, setTerminarOpen] = React.useState(false)
+
+  /**
+   * LA ENCUESTA DE ESTE TRABAJO (`0041`), si a quien mira le toca contestarla.
+   *
+   * Está aquí y no solo en el buzón de avisos por una razón concreta: el aviso
+   * lo manda un disparador, y `app.notify` **no avisa a quien hace la acción**
+   * —«nadie se notifica a sí mismo», `0011`—. Quien cierra el trabajo suele ser
+   * su dirección, así que esa persona no recibe nada; esto es lo que hace que
+   * la vea igual, en el momento en que acaba de cerrarlo y está mirando.
+   *
+   * Solo se pregunta en trabajos ya cerrados: en los demás la respuesta es
+   * siempre que no, y serían dos peticiones por cada ficha que se abre.
+   */
+  const encuesta = useQuery({
+    queryKey: qk.encuestas.estado(id!),
+    queryFn: () => surveysRepo.estado(id!, userId!),
+    enabled: Boolean(id) && Boolean(userId) && work.data?.status?.is_terminal === true,
+    staleTime: 60_000,
+  })
 
   /**
    * TERMINAR: el estado final, el desenlace y el cierre, en una sola escritura.
@@ -265,6 +285,29 @@ export function WorkDetailPage() {
             Este trabajo está <strong className="font-medium text-foreground">dado por terminado</strong>:
             no cuenta en el panel ni en los informes de trabajos activos. Se puede reabrir.
           </span>
+        </div>
+      )}
+
+      {/* Se enseña a quien le toca y mientras no haya contestado. No lleva
+          color de alarma ni se puede cerrar: no es un problema del trabajo, es
+          una petición, y se va sola en cuanto se contesta o si se deja estar. */}
+      {encuesta.data?.pendiente && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
+          <div className="flex items-start gap-2">
+            <ClipboardList className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <strong className="font-medium">¿Qué tal fue con la plataforma?</strong>{' '}
+              <span className="text-muted-foreground">
+                Dieciséis preguntas, unos cuatro minutos. Voluntaria, y
+                {encuesta.data.rol === 'STUDENT'
+                  ? ' no la ve la dirección de tu trabajo.'
+                  : ' no la ve nadie del trabajo salvo quien administra el grupo.'}
+              </span>
+            </span>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/trabajos/${w.id}/encuesta`}>Contestar</Link>
+          </Button>
         </div>
       )}
 

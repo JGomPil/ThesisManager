@@ -114,12 +114,12 @@ if printf '%s' "$VERIFICACION" | grep -q '^FALLO'; then
   printf '%s\n' "$VERIFICACION" | grep '^FALLO' | sed 's/^/    /' >&2
   exit 1
 fi
-if [ "$(printf '%s' "$VERIFICACION" | grep -c '^OK')" -lt 30 ]; then
-  echo "▸ ERROR: verify.sql deberia devolver 30 comprobaciones y ha devuelto:" >&2
+if [ "$(printf '%s' "$VERIFICACION" | grep -c '^OK')" -lt 31 ]; then
+  echo "▸ ERROR: verify.sql deberia devolver 31 comprobaciones y ha devuelto:" >&2
   printf '%s\n' "$VERIFICACION" | sed 's/^/    /' >&2
   exit 1
 fi
-echo "  · 30 comprobaciones, todas OK"
+echo "  · 31 comprobaciones, todas OK"
 
 FALLOS="$(grep -cE '^(ERROR|FALLO)|FALLO \[' "$SALIDA" || true)"
 EJECUTADAS="$(grep -cE '^\[[0-9]+\]' "$SALIDA" || true)"

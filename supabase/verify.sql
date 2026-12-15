@@ -694,6 +694,47 @@ with comprobaciones as (
                       from academic_works where closure_reason is not null) end
 
   union all
+  -- 5.unvicies La 0041: la encuesta al cerrar. Dos cosas que se pueden perder
+  --            sin ruido y que son PROMESAS HECHAS A QUIEN CONTESTA, no
+  --            comodidades: que la respuesta no se pueda reescribir -ni su
+  --            autor ni quien administra- y que exista el aviso, porque sin el
+  --            nadie se entera y lo recogido no sirve para nada.
+  select 31, 'migracion 0041: la encuesta se contesta una vez y nadie la reescribe',
+         case when to_regclass('public.survey_responses') is not null
+                   and exists (select 1 from pg_class
+                                where relname = 'survey_responses' and relrowsecurity)
+                   and (select string_agg(polname::text || ':' || polcmd::text, ', ' order by polname)
+                          from pg_policy where polrelid = 'public.survey_responses'::regclass)
+                       = 'enc_insert:a, enc_select:r'
+                   and exists (select 1 from pg_trigger
+                                where tgrelid = 'public.academic_works'::regclass
+                                  and tgname = 'academic_works_encuesta')
+                   and coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'app'
+                                    and p.proname = 'puede_contestar_la_encuesta'), '')
+                       not like '%end_date%'
+              then 'OK' else 'FALLO' end,
+         case when to_regclass('public.survey_responses') is null then 'falta la 0041'
+              when (select string_agg(polname::text || ':' || polcmd::text, ', ' order by polname)
+                      from pg_policy where polrelid = 'public.survey_responses'::regclass)
+                   <> 'enc_insert:a, enc_select:r'
+                then 'LAS POLITICAS NO SON LAS DOS DE SIEMPRE: la respuesta se puede reescribir'
+              when not exists (select 1 from pg_trigger
+                                where tgrelid = 'public.academic_works'::regclass
+                                  and tgname = 'academic_works_encuesta')
+                then 'FALTA EL AVISO: nadie se entera de la encuesta'
+              when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'app'
+                                and p.proname = 'puede_contestar_la_encuesta'), '') like '%end_date%'
+                then 'FILTRA POR end_date: no le saldria a quien acaba de terminar'
+              else (select count(*)::text || ' respuesta(s), '
+                           || count(*) filter (where respondent_role = 'STUDENT')::text
+                           || ' de estudiantes'
+                      from survey_responses) end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE

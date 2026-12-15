@@ -302,7 +302,130 @@ group by ay.code, wt.short_name
 order by ay.code desc, wt.short_name;
 ```
 
-## 9. Volcar a CSV desde `psql`
+## 9. La encuesta al cerrar (`0041`)
+
+Dieciséis ítems por respuesta: los diez del **System Usability Scale** y cinco de utilidad
+percibida, todos **en crudo** de 1 a 5, más un comentario libre. La corrección de signo de los
+ítems negativos (los pares del SUS) se hace **al calcular**, nunca al guardar, así que estas
+consultas la llevan escrita: cópiala tal cual.
+
+> Las respuestas las lee quien administra el grupo. La dirección de un trabajo **no ve** las de su
+> estudiante, ni que las haya contestado, y eso es lo que promete el formulario. Para publicar: las
+> tres primeras consultas ya salen sin nombres; la cuarta trae texto libre y hay que leerla antes de
+> citar nada de ella. `SECURITY.md` §5.2.quadragies.
+
+**9.1. Una fila por respuesta, con los ítems en crudo y la puntuación SUS**
+
+Es la tabla que se lleva a R o a Python: con los diez ítems en columnas se calcula el **alfa de
+Cronbach**, que es lo primero que pide un revisor de un cuestionario, y que no se puede calcular
+desde una media.
+
+```sql
+select
+  left(md5(r.work_id::text), 8) as "Trabajo",
+  r.respondent_role             as "Papel",
+  wt.short_name                 as "Tipo",
+  ay.code                       as "Curso",
+  r.instrument                  as "Instrumento",
+  r.sus_01, r.sus_02, r.sus_03, r.sus_04, r.sus_05,
+  r.sus_06, r.sus_07, r.sus_08, r.sus_09, r.sus_10,
+  ((r.sus_01 - 1) + (5 - r.sus_02) + (r.sus_03 - 1) + (5 - r.sus_04) + (r.sus_05 - 1)
+ + (5 - r.sus_06) + (r.sus_07 - 1) + (5 - r.sus_08) + (r.sus_09 - 1) + (5 - r.sus_10)) * 2.5
+                                as "SUS",
+  r.util_seguimiento, r.util_plazos, r.util_comunicacion,
+  r.util_autonomia, r.util_recomendaria,
+  r.submitted_at::date          as "Fecha"
+from survey_responses r
+join academic_works w  on w.id  = r.work_id
+join work_types     wt on wt.id = w.work_type_id
+left join academic_years ay on ay.id = w.academic_year_id
+order by "Curso", "Tipo", "Papel";
+```
+
+**9.2. La tabla del artículo: SUS y utilidad por papel y tipo**
+
+El **68** de la columna de referencia no es un adorno: es la media de la población del SUS, y sin
+ella un 73 no se puede interpretar. Y `n` va delante de las medias a propósito — una media de tres
+respuestas no es una media.
+
+```sql
+select
+  r.respondent_role as "Papel",
+  wt.short_name     as "Tipo",
+  count(*)          as "n",
+  round(avg(((r.sus_01 - 1) + (5 - r.sus_02) + (r.sus_03 - 1) + (5 - r.sus_04) + (r.sus_05 - 1)
+           + (5 - r.sus_06) + (r.sus_07 - 1) + (5 - r.sus_08) + (r.sus_09 - 1) + (5 - r.sus_10)) * 2.5), 1)
+                    as "SUS medio",
+  round(stddev_samp(((r.sus_01 - 1) + (5 - r.sus_02) + (r.sus_03 - 1) + (5 - r.sus_04) + (r.sus_05 - 1)
+                   + (5 - r.sus_06) + (r.sus_07 - 1) + (5 - r.sus_08) + (r.sus_09 - 1) + (5 - r.sus_10)) * 2.5), 1)
+                    as "Desv. tipica",
+  68                as "Media de referencia (Brooke/Bangor)",
+  round(avg(r.util_seguimiento), 2)  as "Seguimiento",
+  round(avg(r.util_plazos), 2)       as "Plazos",
+  round(avg(r.util_comunicacion), 2) as "Comunicacion",
+  round(avg(r.util_autonomia), 2)    as "Autonomia",
+  round(avg(r.util_recomendaria), 2) as "Recomendaria"
+from survey_responses r
+join academic_works w  on w.id  = r.work_id
+join work_types     wt on wt.id = w.work_type_id
+group by r.respondent_role, wt.short_name
+order by r.respondent_role, wt.short_name;
+```
+
+**9.3. La tasa de respuesta, que es lo primero que pregunta un revisor**
+
+Elegible es quien participó —con papel de estudiante o de supervisión— en un trabajo que llegó a un
+estado terminal. Que esto se pueda contestar es justamente para lo que sirve la unicidad
+`(work_id, respondent_id)`: sin ella no habría denominador.
+
+```sql
+with elegibles as (
+  select distinct
+    m.user_id,
+    m.work_id,
+    case when r.is_student then 'STUDENT' else 'SUPERVISOR' end as papel
+  from work_members m
+  join work_roles     r on r.id = m.work_role_id
+  join academic_works w on w.id = m.work_id
+  join work_statuses  s on s.id = w.status_id
+  where m.status = 'ACTIVE'
+    and w.deleted_at is null
+    and s.is_terminal
+    and (r.is_student or r.is_supervisory)
+)
+select
+  e.papel                                       as "Papel",
+  count(*)                                      as "Elegibles",
+  count(sr.id)                                  as "Contestadas",
+  round(100.0 * count(sr.id) / nullif(count(*), 0), 1) as "Tasa (%)"
+from elegibles e
+left join survey_responses sr
+  on sr.work_id = e.work_id and sr.respondent_id = e.user_id
+group by e.papel
+order by e.papel;
+```
+
+**9.4. Los comentarios, para codificarlos**
+
+Texto escrito por personas sobre un trabajo concreto: aunque el identificador vaya cifrado, **una
+frase puede identificar a alguien** en un grupo pequeño. Se lee antes de citar, y se cita
+parafraseado salvo que la frase sea inocua.
+
+```sql
+select
+  left(md5(r.work_id::text), 8) as "Trabajo",
+  r.respondent_role             as "Papel",
+  wt.short_name                 as "Tipo",
+  w.closure_reason              as "Desenlace",
+  r.comentario                  as "Comentario"
+from survey_responses r
+join academic_works w  on w.id  = r.work_id
+join work_types     wt on wt.id = w.work_type_id
+where r.comentario is not null
+order by "Tipo", "Papel";
+```
+
+## 10. Volcar a CSV desde `psql`
 
 El SQL Editor de Supabase descarga el resultado en CSV con un botón, y para una consulta suelta
 es lo más rápido. Para automatizarlo:

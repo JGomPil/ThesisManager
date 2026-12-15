@@ -97,6 +97,7 @@ app.can_see_private_notes(work uuid)  -- incluye la regla 3 de §4
 app.accessible_work_ids()         -- SETOF uuid: trabajos propios + todos si es ADMIN
 app.puede_ver_el_acceso(target uuid)  -- (0038) uno mismo, sus alumnos activos, o lo que administre
 app.enforce_grade_solo_al_alumno()     -- (0040) disparador: la nota no cabe en una fila de supervision
+app.puede_contestar_la_encuesta(work uuid, rol text)  -- (0041) trabajo cerrado + participacion con ese papel
 ```
 
 Se definen en el esquema `app`, con `search_path` fijado explícitamente
@@ -125,6 +126,7 @@ Catálogos (`work_types`…) | cualquier autenticado de la organización | **sol
 `work_history` (0039) | `app.is_admin_of_work(work_id)`: solo la administración del grupo | **nadie**: la escribe un disparador `security definer`, que es lo que le permite escribir en una tabla sin política de `insert` |
 `work_members.grade` (0040) | lo que deja `wm_select`: quien participa en el trabajo | `wm_write`, **sin nada nuevo**: quien administra el trabajo o tiene `can_manage_members`, de modo que un estudiante no se puede poner nota. Un *trigger* impide además que la nota caiga en una fila que no es de estudiante |
 `academic_works.closure_reason` (0040) | quien ve el trabajo | quien lo edita; el estudiante **no**, porque la lista blanca de `app.enforce_work_update_scope` (0030) deja fuera toda columna que no nombra |
+`survey_responses` (0041) | quien contestó, la suya; quien administra el grupo, todas. **La dirección del trabajo, nada**: ni la respuesta de su estudiante ni que exista | solo `insert`, y solo la propia (`respondent_id = auth.uid()` y `app.puede_contestar_la_encuesta`). **No hay `update` ni `delete` para nadie** |
 `keepalive` | **`anon` y `authenticated`: `USING (true)`** | nadie |
 
 La restricción del UPDATE de tareas por parte del estudiante (solo `status`) se implementa con un
@@ -1540,6 +1542,50 @@ de la ficha. No se ha hecho una tabla aparte para esto —la asimetría de la `0
 dato era de la persona observada, no un juicio sobre su trabajo—, de modo que lo que no se le pueda
 decir a la cara va en `meeting_private_notes` (§5.2.sexdecies) y el formulario lo avisa con esas
 palabras antes de que alguien escriba nada.
+
+### 5.2.quadragies · Una tabla que guarda promesas, no solo datos
+
+`survey_responses` (`0041`) es la primera tabla de este proyecto cuyo contenido se recoge **bajo una
+promesa explícita**: el formulario dice, antes de la primera pregunta, que la dirección del trabajo
+no verá las respuestas, que se contesta una vez y no se puede corregir, y quién sí las lee. Eso
+cambia lo que significa un fallo de permisos aquí. En el resto de la aplicación, una política floja
+es un defecto que se corrige; en esta tabla, una política floja convierte lo recogido en **datos
+obtenidos bajo una promesa falsa**, y eso no se arregla después apretando la política: lo recogido
+ya está recogido. De ahí que las cuatro promesas tengan cada una su prueba (`[238]`–`[244]`) y que la
+comprobación **31** de `verify.sql` vigile las dos que se pueden perder sin ruido.
+
+1. **No hay política de `update` ni de `delete`. Para nadie.** Una encuesta que su autor puede
+   retocar después de pensarlo mejor no es un dato, y una que la administración puede corregir no es
+   una encuesta. La prueba `[240]` lo comprueba como hay que comprobarlo —mirando **el dato**, no la
+   ausencia de excepción, porque un `UPDATE` sin política afecta a cero filas y no da error
+   (§5.2.quatervicies)—. Se acepta a sabiendas lo que cuesta: una respuesta enviada por error se
+   queda.
+2. **La asimetría de la `0038`, otra vez y por el mismo motivo.** Quien dirige no ve la respuesta de
+   su estudiante **ni que la haya contestado** (`[241]`), porque saber quién ha contestado ya es
+   información sobre quién ha dicho algo. Es `app.is_admin_of_work`, no `is_work_supervisor`.
+3. **El filtro de fecha que habría roto esto en silencio.** `app.puede_contestar_la_encuesta` **no**
+   filtra por `end_date`, al revés que `app.puede_ver_el_acceso` de la `0038`. Allí se preguntaba por
+   una supervisión en curso; aquí, por un trabajo que acabó, y la fecha de fin de la participación es
+   justo la de quien lo terminó. Copiar aquel filtro —que es exactamente lo que haría cualquiera que
+   viniese a «homogeneizar» las dos funciones— dejaría fuera precisamente a todos los que tienen algo
+   que contar, y **no fallaría nada**: la encuesta sencillamente no le saldría a nadie, y la primera
+   señal llegaría meses después en forma de una tasa de respuesta del 0 %. Por eso lo comprueba la
+   propia migración y la comprobación 31 del panel, leyendo el cuerpo de la función.
+4. **El consentimiento es una columna con `CHECK`, no una casilla de la pantalla.** `check
+   (consentimiento)` significa que una fila sin consentimiento **no entra en la tabla**, aunque
+   alguien llame a la API a mano. Una casilla que solo vive en el navegador es una cortesía.
+
+**Y lo que esto NO resuelve**, escrito aquí porque tiene que estar escrito en alguna parte: quien
+administra el grupo dirige además muchos de esos trabajos, de modo que para sus propios estudiantes
+«lo lee la administración» significa, de hecho, «lo lee su director». Se asumió a conciencia —los
+diez ítems del SUS preguntan por el sistema y no por las personas, y se contestan con la
+calificación ya puesta— y la consecuencia es doble: el formulario **lo dice con esas palabras**,
+porque quien contesta tiene derecho a saber quién lee, y cualquier publicación que use estos datos
+tiene que declararlo en sus limitaciones. La alternativa que se descartó era guardar las respuestas
+sin vínculo con el trabajo; se descartó porque entonces no se pueden cruzar con cómo transcurrió
+(`0039`), que es la única razón por la que esto vale más que un formulario anónimo cualquiera. La
+decisión es **irreversible en la práctica**: desligar cuarenta respuestas ya guardadas no las hace
+anónimas.
 
 ## 6. Autenticación y alta de usuarios
 

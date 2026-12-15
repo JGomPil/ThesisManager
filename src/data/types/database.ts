@@ -257,6 +257,32 @@ export type WorkMemberRow = {
   updated_at: string
 }
 
+/**
+ * Una respuesta de la encuesta al cerrar un trabajo (migración `0041`).
+ *
+ * Los dieciséis valores llegan **en crudo**, de 1 a 5: la corrección de signo
+ * de los ítems negativos del SUS se hace al puntuar (`domain/surveys`), nunca
+ * al guardar. Se escribe una vez y **no hay forma de reescribirla**: la tabla
+ * no tiene política de `update` ni de `delete` para nadie.
+ */
+export type SurveyResponseRow = {
+  id: string
+  work_id: string
+  respondent_id: string
+  respondent_role: 'STUDENT' | 'SUPERVISOR'
+  instrument: string
+  sus_01: number; sus_02: number; sus_03: number; sus_04: number; sus_05: number
+  sus_06: number; sus_07: number; sus_08: number; sus_09: number; sus_10: number
+  util_seguimiento: number
+  util_plazos: number
+  util_comunicacion: number
+  util_autonomia: number
+  util_recomendaria: number
+  comentario: string | null
+  consentimiento: boolean
+  submitted_at: string
+}
+
 export type TaskStatus = 'PENDIENTE' | 'EN_CURSO' | 'BLOQUEADA' | 'EN_REVISION' | 'COMPLETADA'
 export type TaskPriority = 'BAJA' | 'MEDIA' | 'ALTA' | 'URGENTE'
 
@@ -747,6 +773,7 @@ export type Database = {
       // Igual que la anterior: de lectura para el cliente. Aquí la escribe un
       // disparador (0039), así que ni siquiera hay una función que llamar.
       work_history: Table<WorkHistoryRow, Auto<WorkHistoryRow, 'id' | 'old_value' | 'new_value' | 'changed_by' | 'changed_at'>>
+      survey_responses: Table<SurveyResponseRow, Auto<SurveyResponseRow, 'id' | 'instrument' | 'comentario' | 'submitted_at'>>
     }
     Views: Record<string, never>
     Functions: {
@@ -844,6 +871,21 @@ export type Database = {
        * Como mucho escribe una vez cada diez minutos por persona.
        */
       registrar_acceso: { Args: Record<string, never>; Returns: void }
+      /**
+       * ¿Puedo contestar la encuesta de este trabajo con este papel? (`0041`)
+       *
+       * Lo pregunta la pantalla ANTES de pintar el formulario, y la respuesta
+       * la da la misma función que usa la política de `insert`: si la pantalla
+       * decidiera por su cuenta —«es mi trabajo y está cerrado»— acabaría
+       * enseñando un cuestionario de dieciséis ítems que al enviarse rebota.
+       */
+      puedo_contestar_la_encuesta: { Args: { work: string; rol: string }; Returns: boolean }
+      /**
+       * Con qué papel le toca contestar la encuesta de este trabajo, o `null`
+       * si no le toca (`0041`). Una sola llamada en lugar de preguntar dos
+       * veces, que es lo que haría la ficha de cada trabajo cerrado.
+       */
+      mi_papel_en_la_encuesta: { Args: { work: string }; Returns: string | null }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

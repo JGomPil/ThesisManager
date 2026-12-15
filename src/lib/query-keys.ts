@@ -36,6 +36,13 @@ export const qk = {
     archived: ['works', 'archived'] as const,
   },
 
+  /** La encuesta al cerrar un trabajo (`0041`). */
+  encuestas: {
+    all: ['encuestas'] as const,
+    estado: (workId: string) => ['encuestas', workId] as const,
+    delTrabajo: (workId: string) => ['encuestas', workId, 'todas'] as const,
+  },
+
   tasks: {
     /**
      * TODO lo que depende de las tareas, para invalidar de una vez.
