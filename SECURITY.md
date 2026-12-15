@@ -95,6 +95,7 @@ app.is_work_supervisor(work uuid) -- relación activa con work_roles.is_supervis
 app.can_manage_plan(work uuid)
 app.can_see_private_notes(work uuid)  -- incluye la regla 3 de §4
 app.accessible_work_ids()         -- SETOF uuid: trabajos propios + todos si es ADMIN
+app.puede_ver_el_acceso(target uuid)  -- (0038) uno mismo, sus alumnos activos, o lo que administre
 ```
 
 Se definen en el esquema `app`, con `search_path` fijado explícitamente
@@ -119,6 +120,7 @@ Catálogos (`work_types`…) | cualquier autenticado de la organización | **sol
 `work_roles` (0020) | cualquier autenticado | **solo `ADMIN`/`OWNER`**, y **nunca las capacidades**: un rol nuevo nace sin ellas (política `roles_insert`) y las de un rol existente no se pueden cambiar (*trigger*) |
 `document_types` (0021) | autenticado de la organización, o los globales | **`ADMIN`/`OWNER`**: los propios por completo, los globales **solo UPDATE** (renombrar y retirar, no borrar); `organization_id` inmutable (*trigger*) |
 `work_type_statuses` (0021) | cualquier autenticado | **`ADMIN`/`OWNER`** de la organización del tipo de trabajo, o de cualquiera si el tipo es global (`app.can_manage_work_type`) |
+`profile_access` (0038) | `app.puede_ver_el_acceso(user_id)`: uno mismo, los **alumnos activos** de los trabajos que uno dirige, y lo que administre un admin | **nadie**: no hay política de escritura. La marca la pone `public.registrar_acceso()`, sin parámetros |
 `keepalive` | **`anon` y `authenticated`: `USING (true)`** | nadie |
 
 La restricción del UPDATE de tareas por parte del estudiante (solo `status`) se implementa con un
@@ -1400,6 +1402,61 @@ Dos decisiones que conviene dejar escritas:
    respuesta sigue necesitando `comments_insert`, o sea ser miembro del trabajo. Son migraciones de
    **integridad**, no de permisos, y mezclar las dos cosas en una habría sido la manera de colar un
    permiso sin discutirlo.
+
+### 5.2.septtricies · Una asimetría que la pantalla no puede sostener
+
+La dirección de un trabajo pidió ver **el último acceso de sus alumnos**, y con ello la primera
+regla de este sistema que **no es simétrica**: el alumno no ve el de su dirección. Hasta la `0038`,
+quien veía tu nombre veía tu foto y tu departamento, y la visibilidad era siempre mutua
+(§5.2.duodevicies). Aquí no, y conviene dejar escrito por qué: la supervisión académica es una
+relación desigual por definición —la dirección responde del seguimiento del trabajo y el alumno no
+responde del de nadie—, y además las dos mitades no valen lo mismo. Saber si tu alumno se ha
+asomado distingue «no ha hecho nada» de «no ha visto las tareas que le dejé», que son dos
+conversaciones distintas; saber cuándo entró tu director no ayuda a hacer un TFG.
+
+**Y una asimetría así no se puede sostener en la pantalla.** Si el dato viviera en `profiles`, el
+alumno lo recibiría en la misma respuesta que el nombre de su director: RLS filtra **filas, no
+columnas**, y `profiles_select` tiene que dejarle leer esa fila. Ocultar la columna en el
+componente no es una frontera (ARCHITECTURE.md §2) y la respuesta de PostgREST se lee desde la
+consola del navegador con la clave anon, que es pública. Por eso `profile_access` es una tabla
+aparte: **es lo único que hace que la regla exista**. Es el mismo razonamiento que
+`meeting_private_notes`, y la migración lo vigila: su autocomprobación falla si algún día aparece
+una columna de acceso en `profiles`, y `verify.sql` (comprobación 28) lo repite sobre la base viva.
+
+Tres decisiones más, por orden de lo que costaría equivocarse:
+
+1. **La marca no la escribe el cliente, ni la suya.** La tabla **no tiene política de `insert`,
+   `update` ni `delete`**; la única puerta es `public.registrar_acceso()`, `security definer` y
+   **sin un solo parámetro**: lo único que puede escribir es «yo, ahora». Con una política de
+   escritura por permisiva que fuese —`user_id = app.uid()`—, cualquiera con sesión podría fechar
+   su propia visita donde le conviniera, y la marca dejaría de significar nada justo para la
+   persona a la que se le mira. Es la regla de §5.2.septdecies, aplicada a una tabla entera. La
+   prueba `[221]` ataca **las tres puertas**, y la de `update` es la que se olvida: sin política no
+   da error, devuelve cero filas (§5.2.quatervicies).
+2. **No sale de `auth.users.last_sign_in_at`, que era lo fácil.** La sesión del navegador se renueva
+   sola con el token de refresco, y eso no es un inicio de sesión: esa columna se queda en el último
+   día que alguien tecleó su contraseña. Quien entra cada mañana desde el mismo portátil tendría
+   ahí una fecha de hace seis meses. Es el fallo de `is_archived` otra vez —una columna que no da
+   ningún error y **contesta otra pregunta**— en su peor versión, porque la respuesta equivocada
+   además acusa: «este alumno no entra desde junio» cuando entró ayer.
+3. **Aquí sí se filtra por la actividad del otro**, al revés que en `profiles_select`. Allí no
+   filtrarla es lo correcto, porque un nombre tiene que seguir resolviéndose en un acta de hace dos
+   años; esto no es historial, es **información viva sobre una persona**, así que cuando el alumno
+   deja de participar su director deja de ver cuándo entra (`[223]`), y un trabajo en la papelera
+   tampoco autoriza nada.
+
+Lo que **no** se guarda, y es parte del diseño: una sola fila por persona. Un historial de entradas
+permitiría reconstruir a qué hora trabaja alguien y qué días no, y para dirigir un trabajo basta
+con saber si se ha asomado. La pantalla lo dice con esas palabras, porque quien aparece en ella
+tiene derecho a saber qué se sabe de él y quien la mira tiene que saber que su alumno no está
+viendo lo mismo de vuelta.
+
+En la interfaz hay un espejo de la política (`domain/people/ultimo-acceso.ts`), y no es decoración:
+**«no puedo ver su acceso» y «no ha entrado nunca» llegan los dos como ausencia de fila**. Sin el
+espejo, la tabla diría «Nunca ha entrado» de gente de la que no sabe nada, que es la acusación
+falsa de la decisión 2 por otro camino. Por lo mismo, mientras la `0038` no esté aplicada el
+repositorio devuelve `null` y **no se dibuja la columna**: una lista vacía habría pintado «Nunca ha
+entrado» en todas las filas durante el rato que va del despliegue al pegado de la migración.
 
 ## 6. Autenticación y alta de usuarios
 

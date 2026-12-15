@@ -14,6 +14,7 @@ import { errorMessage } from '@/lib/supabase'
 import { peopleRepo, type OrgRole } from '@/data/repositories/people.repo'
 import { worksRepo } from '@/data/repositories/works.repo'
 import { normalizaUrl } from '@/domain/people/links'
+import { quienEnsenaSuAcceso, textoDeAcceso } from '@/domain/people/ultimo-acceso'
 import { useAuth } from '@/features/auth/auth-context'
 
 /**
@@ -61,6 +62,18 @@ export function PersonPage() {
     enabled: id.length > 0,
   })
   const works = useQuery({ queryKey: qk.works.list({}), queryFn: () => worksRepo.list({}) })
+  /**
+   * El último acceso (migración 0038), con la MISMA clave que «Personas»: es la
+   * misma consulta y así se aprovecha la caché al abrir una ficha desde la
+   * lista. Quién sale aquí lo decide `pacc_select`; esta pantalla solo decide
+   * si dibuja la línea, porque «no puedo verlo» y «no ha entrado» llegan los
+   * dos como ausencia de fila.
+   */
+  const accesos = useQuery({
+    queryKey: qk.people.accesos,
+    queryFn: peopleRepo.accesos,
+    staleTime: 60_000,
+  })
 
   // Solo lo pide la administración: es la única que puede cambiar esto, y el
   // resto de la ficha no lo necesita para dibujarse.
@@ -132,6 +145,20 @@ export function PersonPage() {
   const administran = miembros.filter((m) => m.role !== 'MEMBER')
   const esUltimoAdmin = administran.length === 1 && administran[0]?.user_id === p.id
   const esAdministracion = suMembresia !== undefined && suMembresia.role !== 'MEMBER'
+
+  // Su último acceso, si es de los que se pueden enseñar a quien mira. La línea
+  // no aparece cuando no: una fecha vacía en una ficha de una sola persona se
+  // leería como «no ha entrado nunca», que es lo que no se sabe.
+  const marcas = accesos.data ?? null
+  const seVeSuAcceso =
+    marcas !== null
+    && quienEnsenaSuAcceso({
+      viewerId: userId,
+      isOrgAdmin,
+      personas: [p.id],
+      works: works.data ?? [],
+    }).has(p.id)
+  const suAcceso = marcas?.find((a) => a.user_id === p.id)?.last_seen_at ?? null
 
   // Todas sus participaciones en trabajos visibles, las vigentes primero. Las
   // pasadas NO se esconden: saber quién dirigió un trabajo que ya acabó es
@@ -239,8 +266,41 @@ export function PersonPage() {
                 <span className="text-muted-foreground">—</span>
               )}
             </div>
+            {seVeSuAcceso && (
+              <div className="flex items-baseline justify-between gap-2 border-t pt-2">
+                <span className="shrink-0 text-muted-foreground">Último acceso</span>
+                <span
+                  className={`text-right ${suAcceso === null ? 'text-muted-foreground' : ''}`}
+                  title={
+                    suAcceso === null
+                      ? 'No consta ninguna entrada en la aplicación'
+                      : new Date(suAcceso).toLocaleString('es-ES')
+                  }
+                >
+                  {textoDeAcceso(suAcceso, new Date())}
+                </span>
+              </div>
+            )}
             <p className="border-t pt-2 text-xs text-muted-foreground">
               No se guardan DNI, teléfono ni dirección. Solo lo necesario para la gestión académica.
+              {/* En la ficha propia se dice QUIÉN LO VE, que es lo que querría
+                  saber cualquiera al descubrir que esa fecha se guarda. En la
+                  de otra persona, lo que importa es lo que NO se guarda. */}
+              {seVeSuAcceso && esUnoMismo && (
+                <>
+                  {' '}
+                  De tu acceso solo queda la última vez que abriste la aplicación, no un historial
+                  ni qué miraste. Lo ve la dirección de los trabajos en los que eres alumno y quien
+                  administra el grupo.
+                </>
+              )}
+              {seVeSuAcceso && !esUnoMismo && (
+                <>
+                  {' '}
+                  Del acceso solo queda la última vez que abrió la aplicación, no un historial de
+                  entradas ni qué miró.
+                </>
+              )}
             </p>
           </CardContent>
         </Card>

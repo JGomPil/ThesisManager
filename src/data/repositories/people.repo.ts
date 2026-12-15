@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { AVATARS_BUCKET, esUrlExterna, reducirImagen } from '@/lib/avatars'
-import type { OrganizationMemberRow, ProfileRow } from '@/data/types/database'
+import type { OrganizationMemberRow, ProfileAccessRow, ProfileRow } from '@/data/types/database'
 
 export type PendingAccount = {
   id: string
@@ -30,6 +30,32 @@ export type OrgMemberBrief = {
   is_active: boolean
   can_create_works: boolean
 }
+
+/**
+ * ¿Ha fallado porque la `0038` todavía no está aplicada?
+ *
+ * Las migraciones se aplican a mano desde el panel de Supabase, así que entre
+ * el despliegue del frontend y ese pegado hay un rato en el que la tabla y la
+ * función no existen. Si eso dejara la pantalla de Personas en el panel de
+ * error, una columna nueva habría roto el directorio entero —el nombre, el
+ * correo, las relaciones académicas—, que es funcionalidad que ya estaba. Mismo
+ * criterio que `templates.repo` con la `0019`: lo nuevo degrada, lo que ya
+ * estaba no se rompe.
+ *
+ * `42P01` es «la tabla no existe»; `PGRST202`, «la función no está en el
+ * esquema expuesto». Se mira también el nombre porque PostgREST no manda
+ * siempre el mismo código según la versión, y aquí preferimos equivocarnos
+ * callando una columna a dejar una pantalla sin datos.
+ */
+function faltaLa0038(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  if (error.code === '42P01' || error.code === 'PGRST202' || error.code === 'PGRST200') return true
+  const m = error.message ?? ''
+  return m.includes('profile_access') || m.includes('registrar_acceso')
+}
+
+/** La marca de una persona. `last_seen_at` es ISO 8601, en UTC. */
+export type UltimoAcceso = Pick<ProfileAccessRow, 'user_id' | 'last_seen_at'>
 
 export const peopleRepo = {
   /** Perfil del usuario autenticado. RLS garantiza que solo pueda ser el suyo. */
@@ -205,6 +231,62 @@ export const peopleRepo = {
       .order('full_name')
     if (error) throw error
     return data ?? []
+  },
+
+  /**
+   * Los últimos accesos que quien pregunta puede ver (migración 0038).
+   *
+   * NO LLEVA NINGÚN FILTRO, y es lo importante: `pacc_select` devuelve la fila
+   * propia, las de los alumnos activos de los trabajos que uno dirige y —si
+   * administra— las de su grupo. Filtrar aquí duplicaría la regla en un sitio
+   * donde no protege nada, porque la misma consulta se puede hacer desde la
+   * consola del navegador con la clave anon, que es pública.
+   *
+   * Que la lista venga corta no es un error: es el alcance de quien mira. Quien
+   * decide qué celda se dibuja es `domain/people/ultimo-acceso`, porque «no
+   * puedo verlo» y «no ha entrado nunca» llegan los dos como ausencia de fila y
+   * decir «Nunca» del primero sería acusar a alguien de lo que no se sabe.
+   *
+   * DEVUELVE `null`, Y NO UNA LISTA VACÍA, CUANDO LA `0038` NO ESTÁ APLICADA.
+   * La diferencia es la misma de arriba y aquí se paga cara: con `[]` la
+   * pantalla no podría distinguir «nadie ha entrado» de «todavía no se puede
+   * preguntar», y entre el despliegue y el pegado de la migración en el panel
+   * enseñaría una columna entera de «Nunca ha entrado» sobre alumnos que entran
+   * cada día. `null` significa «no hay columna que enseñar».
+   */
+  accesos: async (): Promise<UltimoAcceso[] | null> => {
+    const { data, error } = await supabase.from('profile_access').select('user_id, last_seen_at')
+    if (error) {
+      if (faltaLa0038(error)) return null
+      throw error
+    }
+    return data ?? []
+  },
+
+  /**
+   * Apunta que esta persona acaba de abrir la aplicación.
+   *
+   * NO LANZA NUNCA, y es deliberado: apuntar una visita no puede ser jamás el
+   * motivo de que alguien no entre, ni de que vea un aviso rojo que no le dice
+   * nada y que no puede arreglar. Si falla, lo que se pierde es una fecha; si
+   * propagara el error, lo que se pierde es la sesión de trabajo de alguien.
+   *
+   * La función no acepta parámetros: lo único que puede escribir es «yo, ahora»
+   * (ver la cabecera de la migración 0038). Y como mucho escribe una vez cada
+   * diez minutos por persona, así que llamarla en cada arranque no es un
+   * problema para el plan gratuito.
+   */
+  registrarAcceso: async (): Promise<void> => {
+    try {
+      const { error } = await supabase.rpc('registrar_acceso')
+      if (error && !faltaLa0038(error)) {
+        // Ni `throw` ni `toast`: queda en la consola para quien esté depurando.
+        console.warn('No se ha podido apuntar el acceso:', error.message)
+      }
+    } catch {
+      // Sin red, o la petición cancelada al cerrar la pestaña. No hay nada que
+      // hacer ni nada que contar.
+    }
   },
 
   /**

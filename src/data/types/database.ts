@@ -614,6 +614,26 @@ export type CommentRow = {
   deleted_at: string | null
 }
 
+/**
+ * La última vez que alguien abrió la aplicación (migración 0038).
+ *
+ * TABLA APARTE DE `profiles`, Y NO POR ORDEN: RLS filtra FILAS, no columnas. Un
+ * alumno puede leer la fila de perfil de su director —necesita su nombre y su
+ * correo—, así que una columna aquí sería visible para él el día que se
+ * añadiera, y esconderla en la pantalla no es una frontera. Con tabla propia
+ * hay política propia, y esa política es lo único que sostiene la regla: la
+ * dirección ve el acceso de sus alumnos, el alumno no ve el de su dirección, y
+ * la administración ve el de cualquiera.
+ *
+ * `last_seen_at` NO es `auth.users.last_sign_in_at`: la sesión del navegador se
+ * renueva sola, de modo que esa columna se queda en el último día que alguien
+ * tecleó su contraseña. La pone `public.registrar_acceso()`.
+ */
+export type ProfileAccessRow = {
+  user_id: string
+  last_seen_at: string
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -659,6 +679,11 @@ export type Database = {
       template_documents: Table<TemplateDocumentRow, Auto<TemplateDocumentRow, 'id' | 'document_type_id' | 'description' | 'is_required' | 'order_index' | 'created_by' | 'created_at'>>
       document_comments: Table<DocumentCommentRow, Auto<DocumentCommentRow, 'id' | 'work_id' | 'created_at'>>
       keepalive: Table<KeepaliveRow, Auto<KeepaliveRow, 'id' | 'label' | 'last_ping_at' | 'note' | 'created_at'>>
+      // Solo de lectura para el cliente, y eso NO lo dice este tipo: la tabla no
+      // tiene política de insert, update ni delete (0038). Si alguien escribe
+      // aquí desde la aplicación, no falla la compilación: devuelve cero filas o
+      // un error de privilegios.
+      profile_access: Table<ProfileAccessRow, Auto<ProfileAccessRow, 'last_seen_at'>>
     }
     Views: Record<string, never>
     Functions: {
@@ -747,6 +772,15 @@ export type Database = {
         }
         Returns: string
       }
+      /**
+       * Apunta que quien llama acaba de abrir la aplicación (migración 0038).
+       *
+       * SIN PARÁMETROS, a propósito: lo único que puede escribir es «yo, ahora».
+       * Un `p_user_id` sería la puerta de atrás de la política de lectura, y una
+       * fecha dejaría elegir la respuesta a la pregunta que se le hace a uno.
+       * Como mucho escribe una vez cada diez minutos por persona.
+       */
+      registrar_acceso: { Args: Record<string, never>; Returns: void }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

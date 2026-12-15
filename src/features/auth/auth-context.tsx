@@ -59,6 +59,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const userId = session?.user.id ?? null
 
+  /**
+   * APUNTAR LA VISITA (migración 0038). Una vez por sesión de navegador, aquí y
+   * no en una pantalla concreta: lo que se quiere saber es si esa persona ha
+   * ENTRADO, no qué pantalla miró.
+   *
+   * No se espera a que termine ni se mira si ha fallado —`registrarAcceso` no
+   * lanza nunca—: apuntar una visita no puede ser el motivo de que alguien no
+   * pueda usar la aplicación. Y la fecha la pone la base de datos con `now()`,
+   * no el navegador: un reloj mal puesto, o puesto a mano, fecharía la visita
+   * donde le conviniera a su dueño.
+   */
+  React.useEffect(() => {
+    if (userId === null) return
+    void peopleRepo.registrarAcceso()
+  }, [userId])
+
   const profileQuery = useQuery({
     queryKey: [...qk.me, userId],
     queryFn: () => peopleRepo.me(userId!),

@@ -568,6 +568,46 @@ with comprobaciones as (
              and pg_get_functiondef(p.oid) like '%app.enlace_del%')
 
   union all
+  -- 5.octodecies La 0038: el ultimo acceso. Se vigilan las dos mitades de esa
+  --              migracion, que son las dos que se pueden perder sin ruido:
+  --              que `profile_access` NO tenga ninguna politica de escritura
+  --              —con una, el interesado podria fechar su propia visita y la
+  --              marca dejaria de significar nada— y que no haya aparecido una
+  --              columna de acceso en `profiles`, donde la veria cualquiera que
+  --              ve el nombre, el alumno incluido. RLS filtra filas, no
+  --              columnas: esa es toda la razon de que la tabla exista aparte.
+  select 28, 'migracion 0038: el ultimo acceso lo ve quien dirige, y nadie lo escribe a mano',
+         case when to_regclass('public.profile_access') is not null
+                   and (select relrowsecurity from pg_class
+                         where oid = to_regclass('public.profile_access'))
+                   and (select coalesce(string_agg(polcmd::text, ''), '') from pg_policy
+                         where polrelid = to_regclass('public.profile_access')) = 'r'
+                   and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                                where n.nspname = 'public' and p.proname = 'registrar_acceso'
+                                  and p.pronargs = 0)
+                   and not exists (select 1 from information_schema.columns
+                                    where table_schema = 'public' and table_name = 'profiles'
+                                      and column_name in ('last_seen_at', 'last_access_at'))
+              then 'OK' else 'FALLO' end,
+         case when to_regclass('public.profile_access') is null then 'falta la 0038'
+              when exists (select 1 from pg_policy
+                            where polrelid = to_regclass('public.profile_access')
+                              and polcmd <> 'r')
+                then 'HAY POLITICA DE ESCRITURA EN profile_access: el interesado puede retocar su marca'
+              when not exists (select 1 from pg_policy
+                                where polrelid = to_regclass('public.profile_access'))
+                then 'profile_access NO TIENE POLITICA DE LECTURA: no la ve nadie'
+              when exists (select 1 from information_schema.columns
+                            where table_schema = 'public' and table_name = 'profiles'
+                              and column_name in ('last_seen_at', 'last_access_at'))
+                then 'HAY UNA COLUMNA DE ACCESO EN profiles: el alumno ve el de su direccion'
+              when not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                                where n.nspname = 'public' and p.proname = 'registrar_acceso'
+                                  and p.pronargs = 0)
+                then 'FALTA registrar_acceso() SIN PARAMETROS: no se apunta la visita, o se apunta la de otro'
+              else 'una sola politica, de lectura, y la marca la pone registrar_acceso()' end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE

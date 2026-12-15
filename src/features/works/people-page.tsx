@@ -10,6 +10,9 @@ import { useRowLink } from '@/components/common/row-link'
 import { qk } from '@/lib/query-keys'
 import { peopleRepo } from '@/data/repositories/people.repo'
 import { worksRepo } from '@/data/repositories/works.repo'
+import {
+  hayAccesosQueEnsenar, quienEnsenaSuAcceso, textoDeAcceso,
+} from '@/domain/people/ultimo-acceso'
 import { useAuth } from '@/features/auth/auth-context'
 
 /**
@@ -27,7 +30,7 @@ import { useAuth } from '@/features/auth/auth-context'
  * a una petición de distancia.
  */
 export function PeoplePage() {
-  const { isOrgAdmin, organizationId } = useAuth()
+  const { isOrgAdmin, organizationId, userId } = useAuth()
   // La fila entera abre la ficha de la persona. Las insignias de trabajo que
   // hay dentro siguen llevando a su trabajo: `useRowLink` no navega cuando el
   // clic cae sobre un enlace.
@@ -42,6 +45,18 @@ export function PeoplePage() {
     queryFn: () => peopleRepo.orgMembers(organizationId!),
     enabled: organizationId !== null,
   })
+  /**
+   * EL ÚLTIMO ACCESO (migración 0038). Otra tabla y otra política: quien dirige
+   * ve el de sus alumnos, la administración el de cualquiera, y el alumno no ve
+   * el de su dirección. Aquí no se filtra nada —lo hace `pacc_select`—, y la
+   * respuesta no se cachea tanto como el directorio: un nombre no cambia en una
+   * semana y esta fecha cambia cada vez que alguien abre la aplicación.
+   */
+  const accesos = useQuery({
+    queryKey: qk.people.accesos,
+    queryFn: peopleRepo.accesos,
+    staleTime: 60_000,
+  })
 
   if (people.isLoading || works.isLoading) return <LoadingPanel />
   if (people.isError) return <ErrorPanel error={people.error} />
@@ -55,6 +70,35 @@ export function PeoplePage() {
   const administran = new Set(
     (orgMembers.data ?? []).filter((m) => m.role !== 'MEMBER').map((m) => m.user_id),
   )
+
+  /**
+   * ¿Se dibuja la columna de último acceso, y de quién?
+   *
+   * Dos condiciones, y las dos importan:
+   *
+   *  a) `accesos.data` no puede ser `null`. `null` es «la 0038 todavía no está
+   *     aplicada en el proyecto»: entre el despliegue y el pegado de la
+   *     migración en el panel de Supabase no hay tabla, y una columna que en
+   *     ese rato dijera «Nunca ha entrado» de todos los alumnos sería una
+   *     acusación falsa, no un dato que falta.
+   *  b) Tiene que haber alguien APARTE DE UNO MISMO. Una columna con un solo
+   *     valor —el tuyo, que ya sabes— y el resto en blanco es ruido que hay que
+   *     leer para descartarlo. Un alumno, por tanto, no ve esta columna nunca.
+   *
+   * `quienEnsenaSuAcceso` es un ESPEJO de la política, no la regla: sirve para
+   * saber de quién se puede decir «Nunca ha entrado» —porque se sabe— y de
+   * quién hay que callar, ya que las dos cosas llegan como ausencia de fila.
+   */
+  const marcas = accesos.data ?? null
+  const puedenVerse = quienEnsenaSuAcceso({
+    viewerId: userId,
+    isOrgAdmin,
+    personas: rows.map((p) => p.id),
+    works: allWorks,
+  })
+  const hayAccesos = marcas !== null && hayAccesosQueEnsenar(puedenVerse, userId)
+  const ultimoAcceso = new Map((marcas ?? []).map((a) => [a.user_id, a.last_seen_at]))
+  const ahora = new Date()
 
   // Las relaciones de cada persona, una sola vez para las dos vistas.
   const filas = rows.map((p) => ({
@@ -82,6 +126,19 @@ export function PeoplePage() {
         La insignia <strong>Administración</strong> señala a quien administra el grupo: quien da de
         alta a otras personas y gestiona los catálogos.
       </p>
+
+      {/* Decir QUIÉN VE ESTA COLUMNA es parte de enseñarla: quien aparece en
+          esta pantalla tiene derecho a saber qué se sabe de él, y quien la mira
+          tiene que saber que su alumno no está viendo lo mismo de vuelta. */}
+      {hayAccesos && (
+        <p className="text-sm text-muted-foreground">
+          <strong>Último acceso</strong> es la última vez que esa persona abrió la aplicación.{' '}
+          {isOrgAdmin
+            ? 'Como administración, lo ves de cualquier persona del grupo.'
+            : 'Lo ves de los alumnos de los trabajos que diriges, y ellos no ven el tuyo.'}{' '}
+          No se guarda un historial de entradas: solo la última, y nada de qué se miró.
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState
@@ -116,6 +173,15 @@ export function PeoplePage() {
                   <a href={`mailto:${p.email}`} className="hover:underline">{p.email}</a>
                 </p>
                 {p.department && <p className="text-sm text-muted-foreground">{p.department}</p>}
+                {/* En el teléfono no hay columnas: el acceso va rotulado, que
+                    una fecha suelta entre el departamento y las relaciones no
+                    se sabría de qué es. */}
+                {hayAccesos && puedenVerse.has(p.id) && (
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">Último acceso: </span>
+                    <UltimoAccesoTexto iso={ultimoAcceso.get(p.id)} ahora={ahora} />
+                  </p>
+                )}
                 {relaciones.length === 0 ? (
                   <p className="mt-1.5 text-sm text-muted-foreground">Sin relaciones académicas contigo.</p>
                 ) : (
@@ -141,6 +207,9 @@ export function PeoplePage() {
                 <TableHead>Nombre</TableHead>
                 <TableHead>Correo</TableHead>
                 <TableHead>Departamento</TableHead>
+                {/* Antes de «Relaciones académicas», que es la columna ancha y
+                    se queda la última a propósito (ver el bloque de móvil). */}
+                {hayAccesos && <TableHead>Último acceso</TableHead>}
                 <TableHead>Relaciones académicas</TableHead>
               </TableRow>
             </TableHeader>
@@ -161,6 +230,16 @@ export function PeoplePage() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{p.email}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{p.department ?? '—'}</TableCell>
+                    {hayAccesos && (
+                      <TableCell className="whitespace-nowrap text-sm">
+                        {/* En blanco, no «—», cuando no se puede saber: un guion
+                            en esta columna se leería como «no ha entrado», que
+                            es justo lo que no se sabe de esa persona. */}
+                        {puedenVerse.has(p.id) ? (
+                          <UltimoAccesoTexto iso={ultimoAcceso.get(p.id)} ahora={ahora} />
+                        ) : null}
+                      </TableCell>
+                    )}
                     <TableCell>
                       {relaciones.length === 0 ? (
                         <span className="text-sm text-muted-foreground">—</span>
@@ -185,5 +264,32 @@ export function PeoplePage() {
         </>
       )}
     </div>
+  )
+}
+
+/**
+ * La fecha del último acceso, dicha como se pregunta.
+ *
+ * «Nunca ha entrado» va en gris, igual que el resto de lo secundario, y NO en
+ * rojo ni con insignia de aviso: no haber entrado todavía no es un
+ * incumplimiento —puede ser un alta de esta mañana— y pintarlo de alarma
+ * convertiría una pantalla de consulta en un reproche automático.
+ *
+ * El `title` lleva el día y la hora exactos para quien los necesite. El texto
+ * visible no: delante de esta columna lo que se pregunta es «¿hace mucho?».
+ */
+function UltimoAccesoTexto({ iso, ahora }: { iso: string | undefined; ahora: Date }) {
+  const nunca = iso === undefined || iso === null || iso === ''
+  return (
+    <span
+      className={nunca ? 'text-muted-foreground' : undefined}
+      title={
+        nunca
+          ? 'No consta ninguna entrada en la aplicación'
+          : new Date(iso!).toLocaleString('es-ES')
+      }
+    >
+      {textoDeAcceso(iso ?? null, ahora)}
+    </span>
   )
 }

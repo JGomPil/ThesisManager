@@ -68,6 +68,12 @@ export const qk = {
     detail: (id: string) => ['people', 'detail', id] as const,
     pending: ['people', 'pending'] as const,
     orgMembers: (organizationId: string) => ['people', 'org-members', organizationId] as const,
+    /**
+     * Los últimos accesos visibles (0038). Va aparte del directorio porque no
+     * es un dato del perfil —vive en otra tabla, con otra política— y porque
+     * caduca cada pocos minutos, mientras que el nombre y el correo no.
+     */
+    accesos: ['people', 'accesos'] as const,
   },
 
   documents: {

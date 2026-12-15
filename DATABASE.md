@@ -310,6 +310,19 @@ del mismo trabajo.
 - `templates` (**`work_type_id`** ▸ `work_types`) + `template_tasks` (`offset_days`,
   `duration_days`, `order_index`, `parent_index`): plantillas de planificación por tipo de trabajo.
 - `system_settings`: clave/valor `jsonb` por organización.
+- `profile_access` (`0038`): **una sola fila por persona** —`user_id`, `last_seen_at`— con la última
+  vez que abrió la aplicación. No es un registro de actividad a propósito: guardar cada entrada
+  permitiría reconstruir el horario de alguien, y para dirigir un trabajo basta con una fecha.
+  **Tabla aparte y no columna de `profiles`, por el mismo motivo que `meeting_private_notes`**: RLS
+  filtra filas y no columnas, y un alumno puede leer la fila de perfil de su director —necesita su
+  nombre y su correo—, así que en `profiles` la vería. Con tabla propia hay política propia:
+  `pacc_select` deja ver la fila propia, las de los **alumnos activos de los trabajos que uno
+  dirige** y, a quien administra, las de su grupo. **No tiene política de escritura ninguna**: la
+  marca la pone `public.registrar_acceso()`, `security definer` y sin parámetros, que solo puede
+  escribir «yo, ahora» y como mucho una vez cada diez minutos. Y **no sale de
+  `auth.users.last_sign_in_at`**: la sesión del navegador se renueva sola, de modo que esa columna
+  se queda en el último día que alguien tecleó su contraseña y diría «hace seis meses» de quien
+  entra a diario. Ver SECURITY.md §5.2.septtricies.
 - `keepalive`: ver §7.
 
 ## 6.bis. `invitations` — alta controlada de usuarios
