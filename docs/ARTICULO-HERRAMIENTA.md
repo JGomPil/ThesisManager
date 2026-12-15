@@ -82,10 +82,12 @@ Three kinds of software exist in this space, and none fits a research group. Ins
 the supervisor, who cannot add a field or a reminder. *Generic project-management tools* (issue
 trackers, Kanban boards) fit the activity but not the people: they have no notion of a project
 *type* with its own rules on duration, defence and deposit, and no notion of academic roles.
-*Thesis-management platforms* described in the literature ⟦PENDIENTE: buscar y citar 4–6 trabajos;
-términos: "thesis management system", "final year project supervision software", "postgraduate
-supervision platform", "TFG gestión plataforma"⟧ generally assume an institutional deployment, an
-institutional budget and the teacher/student dichotomy.
+*Thesis-management platforms* have been described repeatedly over the last fifteen years
+[6–10], and they converge on a common shape: an institutional deployment, and an authorisation
+model based on **global roles** — typically *student*, *supervisor*, *panel member* and
+*administrator*, each with a fixed set of functions. Their reported evaluations concentrate on
+acceptance and perceived usefulness of the prototype, and the published descriptions do not address
+what happens when one person holds several of those roles simultaneously.
 
 That last assumption is the one that matters, and it is the motivation for this software. In a
 research group, academic relationships are **not mutually exclusive and not global**. A post-doctoral
@@ -298,7 +300,18 @@ plataforma⟧
    2018;34(7):577–590.
 5. Sauro J, Lewis JR. Quantifying the User Experience: Practical Statistics for User Research. 2nd
    ed. Cambridge (MA): Morgan Kaufmann; 2016.
-6. ⟦PENDIENTE: 4–6 referencias de plataformas de gestión de TFG/tesis, para §1⟧
+6. Abu Bakar MA, Jailani N, Shukur Z, Mohd Yatim NF. Final year supervision management system as a
+   tool for monitoring computer science projects. Procedia Soc Behav Sci. 2011;18:273–281.
+   ⟦verificar páginas y DOI⟧
+7. Romdhani I, Tawse E, Habibullah S. Student project performance management system for effective
+   final year and dissertation projects supervision. In: Proceedings of the London International
+   Conference on Education (LICE); 2011. ⟦verificar⟧
+8. Kar OH, Fadzal N, et al. Integrated supervision and evaluation system for final year project.
+   In: IEEE Student Conference on Research and Development (SCOReD); 2017. ⟦verificar⟧
+9. Prototype development of a Final Year Project Management System to monitor student's
+   performance. J Adv Res Appl Sci Eng Technol. 2024;40. ⟦verificar autores, número y páginas⟧
+10. Salmi, Darmatasia. Web-based thesis management and monitoring system. J Agents (UIN Alauddin).
+    2023. ⟦verificar⟧
 
 ---
 
@@ -342,13 +355,38 @@ mención de §2.3 y las referencias. Fuera: §2.2 entero, §3 y §4. A cambio ex
 repositorio **ya cumple**: licencia abierta, documentación de instalación, pruebas automáticas y
 y guía de contribución (`CONTRIBUTING.md`, escrita ya con esto en mente).
 
+## Sobre las referencias 6–10: lo que he comprobado y lo que no
+
+Las he encontrado buscando, y **no las he leído**: tengo el título, el autor principal, el año y el
+sitio, no el PDF. Los datos bibliográficos completos —páginas, número, DOI— van marcados
+`⟦verificar⟧` y hay que rellenarlos abriendo cada una; **no te fíes de que estén bien por estar
+escritos**.
+
+Lo que sí he comprobado, porque es de lo que depende el argumento de §1, es **el patrón**: las
+plataformas publicadas de este tipo modelan la autorización con roles globales —estudiante,
+supervisor, miembro del tribunal, administrador—, y en ninguna de las descripciones que he podido
+ver se trata el caso de una persona con varios de esos papeles a la vez. Eso es exactamente lo que
+sostiene la contribución, así que **merece la pena que lo confirmes leyendo dos o tres**: si alguna
+sí lo resuelve, el encuadre del artículo cambia —seguiría habiendo contribución, pero sería «cómo»
+y no «que falta»—.
+
+Dos avisos de calidad. Primero, casi toda esta literatura está en **revistas y congresos de poco
+impacto**, y varias son trabajos de fin de carrera publicados: citarlas está bien para decir «esto
+se ha hecho muchas veces y siempre así», que es justo lo que quieres decir, pero no para apoyarte en
+sus resultados. Segundo, **falta la búsqueda en español** (TFG, TFM, «plataforma de seguimiento»),
+que puede dar algún trabajo de REDU o RIED más cercano a tu contexto.
+
+Búsquedas que funcionaron, por si quieres ampliarlas: *web-based thesis supervision management
+system*, *final year project management system role-based access control*.
+
 ## Lo que hay que hacer antes de enviar, en orden
 
 1. Etiquetar `v1.1.0` y depositarlo en Zenodo → DOI para C3. (El `CITATION.cff` ya está, pero le
    faltan `version` y `date-released`: corregido en este mismo commit.)
 2. ~~Las tres figuras.~~ **Hechas** (`docs/figuras/`).
-3. La búsqueda bibliográfica de §1 (4–6 referencias) — es lo único que no puedo hacer sin decidir
-   contigo el encuadre.
+3. ~~La búsqueda bibliográfica de §1.~~ **Hecha**: cinco candidatas (refs. 6–10), pendientes de que
+   abras los PDF para completar los datos y de confirmar el patrón que sostiene §1 (ver la sección
+   anterior). Falta la búsqueda en español, que puede dar algo más cercano a tu contexto.
 4. Rellenar los cuatro ⟦PENDIENTE⟧ de cifras y afiliación.
 5. Elegir destino: *SoftwareX* (formato fijo, el texto ya lo tiene), *Software Impacts* (más corto)
    o *JOSS* (abierto y rápido, pero pide `CONTRIBUTING.md`).
