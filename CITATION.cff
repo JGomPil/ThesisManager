@@ -24,7 +24,7 @@ abstract: >-
   se definen por trabajo, de modo que la misma persona puede dirigir
   un TFG, codirigir un TFM y ser doctorando de su propia tesis.
   Construida con React, TypeScript y PostgreSQL con seguridad a nivel
-  de fila, y verificada con 189 pruebas de seguridad y 248 pruebas
+  de fila, y verificada con 243 pruebas de seguridad y 368 pruebas
   unitarias.
 keywords:
   - supervisión académica
