@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img">
+  <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa3ab"/></marker></defs>
+  <rect width="1180" height="660" fill="#ffffff"/>
+  <text x="40" y="40" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#1a1a1a" text-anchor="start">Do perception and process agree?</text>
+  <text x="40" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#5c6670" text-anchor="start">Template for the primary analysis (H5). One point per project; the counts in each quadrant are filled at the 2029 cutoff.</text>
+  <rect x="220" y="120" width="680" height="420" rx="6" fill="#ffffff" stroke="#9aa3ab" stroke-width="1.2"/>
+  <line x1="560.0" y1="120" x2="560.0" y2="540" stroke="#9aa3ab" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <line x1="220" y1="330.0" x2="900" y2="330.0" stroke="#9aa3ab" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="560.0" y="580" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">perceived usefulness at project level  (1 – 5)</text>
+  <text x="210" y="560" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="middle">low</text>
+  <text x="910" y="560" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="middle">high</text>
+  <g transform="rotate(-90 110 330)"><text x="110" y="330" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="normal" fill="#1a1a1a" text-anchor="middle">slippage of the expected end date  (days)</text></g>
+  <text x="196" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="end">high</text>
+  <text x="196" y="536" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#5c6670" text-anchor="end">on time</text>
+  <text x="244" y="152" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">It slipped, and they say it did not help</text>
+  <text x="244" y="172" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#5c6670" text-anchor="start">concordant</text>
+  <rect x="244" y="182" width="60" height="22" rx="3" fill="#ffffff" stroke="#5c6670" stroke-width="1.0" stroke-dasharray="6 4"/>
+  <text x="274.0" y="197" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#5c6670" text-anchor="middle">n = ?</text>
+  <text x="584.0" y="152" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">It slipped, and they say it helped</text>
+  <text x="584.0" y="172" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#9b2c2c" text-anchor="start">DISCORDANT</text>
+  <rect x="584.0" y="182" width="60" height="22" rx="3" fill="#ffffff" stroke="#5c6670" stroke-width="1.0" stroke-dasharray="6 4"/>
+  <text x="614.0" y="197" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#5c6670" text-anchor="middle">n = ?</text>
+  <text x="244" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">On time, and they say it did not help</text>
+  <text x="244" y="382.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#9b2c2c" text-anchor="start">DISCORDANT</text>
+  <rect x="244" y="392.0" width="60" height="22" rx="3" fill="#ffffff" stroke="#5c6670" stroke-width="1.0" stroke-dasharray="6 4"/>
+  <text x="274.0" y="407.0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#5c6670" text-anchor="middle">n = ?</text>
+  <text x="584.0" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="start">On time, and they say it helped</text>
+  <text x="584.0" y="382.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#5c6670" text-anchor="start">concordant</text>
+  <rect x="584.0" y="392.0" width="60" height="22" rx="3" fill="#ffffff" stroke="#5c6670" stroke-width="1.0" stroke-dasharray="6 4"/>
+  <text x="614.0" y="407.0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#5c6670" text-anchor="middle">n = ?</text>
+  <rect x="940" y="120" width="200" height="200" rx="6" fill="#f4f6f8" stroke="#9aa3ab" stroke-width="1.2"/>
+  <text x="960" y="148" font-family="Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1a1a1a" text-anchor="start">Pre-specified</text>
+  <text x="960" y="172" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">H5: the association</text>
+  <text x="960" y="188" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">does NOT reach</text>
+  <text x="960" y="204" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">|ρ| = 0.30.</text>
+  <text x="960" y="220" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start"></text>
+  <text x="960" y="236" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">Reported either way,</text>
+  <text x="960" y="252" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">with a bootstrap CI</text>
+  <text x="960" y="268" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">and the four counts.</text>
+  <text x="960" y="284" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start"></text>
+  <text x="960" y="300" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">If it is reached, H5</text>
+  <text x="960" y="316" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">is falsified, and the</text>
+  <text x="960" y="332" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#5c6670" text-anchor="start">paper says so.</text>
+  <text x="40" y="614" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#1f4e79" text-anchor="start">The two discordant quadrants are the point of the study: a tool can be liked and change nothing, or be resented and still help.</text>
+</svg>

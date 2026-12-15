@@ -17,75 +17,127 @@
 
 ---
 
-## 1. Las dos preguntas, y la tercera que las une
+## 1. Objetivo, preguntas e hipótesis
 
-**P1 — Lo objetivo.** En los trabajos dirigidos con la plataforma, ¿cómo son el **cumplimiento de
-plazos** y el **desenlace** (terminación, abandono, cambio) comparados con los de las promociones
-anteriores a la plataforma del mismo grupo y los mismos tipos de trabajo?
+> **Revisado el 15-12-2026 por la tarde** (ver §11). La versión de la mañana tenía tres preguntas y
+> ninguna hipótesis, y ponía en el centro la comparación con las promociones anteriores. Está
+> cambiado por lo que se explica en §1.3: esa comparación es la parte más débil del estudio y no
+> puede sostener un artículo.
 
-**P2 — Lo percibido.** ¿Cómo valoran **estudiantes y dirección** la usabilidad (SUS) y la utilidad
-percibida de la plataforma, y **difieren entre los dos papeles**?
+### 1.1 Objetivo
 
-**P3 — El puente, que es la contribución de verdad.** ¿Se corresponden las dos cosas? Es decir:
-¿los trabajos cuyos participantes perciben más utilidad son también los que menos se retrasan y más
-terminan, o la percepción y el resultado van por libre?
+**General.** Determinar si instrumentar la dirección de trabajos académicos —registrar el proceso,
+y no solo su estado actual— produce un retrato utilizable de cómo transcurren realmente esos
+trabajos, y si el juicio que sus participantes hacen de la herramienta se corresponde con lo que
+objetivamente les pasó.
 
-**Por qué P3 y no solo P1 y P2.** Artículos que miden usabilidad de una herramienta docente hay
-muchos, y artículos que cuentan tasas de finalización, también. Lo que casi nunca se puede hacer es
-**cruzar las dos cosas sobre los mismos trabajos**, porque quien pasa la encuesta no suele tener los
-datos de proceso y quien tiene los datos no suele pasar la encuesta. Aquí salen de la misma base de
-datos, trabajo a trabajo. Si la respuesta a P3 es «no se corresponden» —percepción alta y plazos
-igual de malos—, eso es **un resultado publicable y más interesante** que el sí, porque pone en
-cuestión la práctica, extendidísima, de evaluar herramientas docentes solo con cuestionarios de
-satisfacción.
+**Específicos.**
+
+- **O1.** Caracterizar, con datos de evento y no de recuerdo, **cómo evoluciona la fecha prevista
+  de fin** de un trabajo a lo largo de su vida, y cómo se distribuyen los desenlaces.
+- **O2.** Medir la **usabilidad** y la **utilidad percibida** de la plataforma, por separado para
+  estudiantes y para dirección.
+- **O3.** Contrastar **si lo percibido y lo ocurrido se corresponden** en los mismos trabajos.
+- **O4.** *(secundario)* Comparar desenlaces y plazos con las promociones **anteriores** a la
+  plataforma del mismo grupo.
+
+### 1.2 Preguntas e hipótesis
+
+Cada hipótesis lleva al lado cómo se contrasta. Si una hipótesis no se puede falsar con las
+variables de §4, no es hipótesis y no está aquí.
+
+**RQ1 — ¿Cómo se retrasa un trabajo?** No *cuánto*: **cómo**. Cuándo se mueve por primera vez la
+fecha prevista de fin, cuántas veces se mueve y si eso anuncia algo.
+
+- **H1.** Entre los trabajos cuya fecha prevista de fin se movió alguna vez, **el primer
+  movimiento ocurre antes de la mitad** de la duración inicialmente prevista.
+  *Contraste*: posición relativa del primer movimiento, Wilcoxon de una muestra contra 0,5.
+  *Por qué importa*: si el retraso se anuncia pronto, el registro sirve de aviso y la dirección
+  puede actuar; si solo aparece al final, el registro es una autopsia. Las dos respuestas son
+  publicables y las dos cambian lo que uno hace el lunes.
+- **H2.** El **número de aplazamientos** se asocia positivamente con el retraso total, y los
+  trabajos que aplazaron **dos o más veces** acaban en desenlace de no finalización con más
+  frecuencia que los que aplazaron menos.
+  *Contraste*: Spearman; y tabla 2×2 (≥2 aplazamientos × finalizado/no) con prueba exacta de
+  Fisher y *V* de Cramer.
+  *Por qué importa*: si se sostiene, da una **regla de aviso** utilizable por cualquier director,
+  con plataforma o sin ella: «al segundo aplazamiento, siéntate con él».
+
+**RQ2 — ¿Cómo valoran la herramienta los dos papeles?**
+
+- **H3.** El SUS medio es **mayor o igual que 68**, el valor de referencia del baremo publicado.
+  *Contraste*: prueba de una muestra contra 68, con IC del 95 % y tamaño del efecto.
+- **H4.** La **dirección** declara **más utilidad percibida** que el estudiantado.
+  *Contraste*: Mann–Whitney por papel sobre la media de utilidad, y después ítem a ítem con Holm.
+  *Por qué esa dirección y no la contraria*: el problema de coordinación que la plataforma resuelve
+  está concentrado en quien dirige —que lleva doce trabajos a la vez—, mientras que quien tiene un
+  solo trabajo puede vivirla como un sitio más donde rendir cuentas. Si sale al revés, es un
+  resultado **contra** la sospecha de que estas herramientas se perciben como vigilancia, y
+  entonces hay que decirlo así de claro.
+
+**RQ3 — ¿Se corresponden lo percibido y lo ocurrido?** *Es la pregunta principal.*
+
+- **H5.** La asociación entre utilidad percibida (a nivel de trabajo) y los indicadores objetivos
+  de plazo **no alcanza magnitud moderada** (|ρ| < 0,30).
+  *Contraste*: Spearman con IC del 95 % por *bootstrap*. **Interpretación preespecificada**: con
+  este *n* no se puede «demostrar» una nula; lo que se declara es si el IC **excluye** ρ = 0,50, en
+  cuyo caso se concluye que la satisfacción **no sustituye** a la medida de proceso. Si aparece una
+  correlación moderada o alta, H5 queda falsada y se dice con esas palabras.
+  *Por qué se predice la discordancia*: medir la satisfacción con una herramienta mide la
+  experiencia de usarla, no el resultado del proceso al que acompaña. Predecirlo por escrito, antes
+  de ver nada, es lo que hace que el resultado valga; encontrarlo después y presentarlo como
+  hallazgo sería contar una casualidad.
+- **H6** *(exploratoria)*. Los trabajos del tercil **alto** de intensidad de uso se retrasan menos
+  que los del tercil bajo.
+  *Contraste*: Kruskal–Wallis por terciles. Se informa **siempre** como asociación y nunca como
+  efecto: quien más usa la herramienta es probablemente quien más implicado está, y eso explicaría
+  lo mismo.
+
+**RQ4 *(secundaria)* — ¿Y comparado con antes?** Desenlace y retraso frente a las promociones
+pre-plataforma del mismo grupo y los mismos tipos de trabajo. Sin hipótesis direccional, porque no
+hay base para predecir el tamaño y porque el diseño no permite atribuir la diferencia a la
+plataforma. Se informa con sus intervalos y con las amenazas de §7 al lado.
+
+### 1.3 Por qué la comparación histórica deja de ser el centro
+
+Lo era en la primera versión de este documento, y era un error. Tres razones, por orden de peso:
+
+1. **Es recuerdo, no dato.** La línea base hay que reconstruirla de actas y correos, y la variable
+   que más importa —la fecha de fin **inicialmente** prevista— es justamente la que no está escrita
+   en ninguna parte para los trabajos de antes. Comparar un dato de evento con un dato reconstruido
+   favorece sistemáticamente al presente, que es la mano que mece el resultado.
+2. **Está confundida hasta el fondo.** Las promociones anteriores difieren en temas, financiación,
+   personas y una pandemia, y ninguna de las dos cohortes se eligió.
+3. **No tiene potencia.** Con 40–80 trabajos por lado y tres categorías de desenlace solo se
+   detectarían diferencias enormes; y una diferencia enorme aquí sería más sospechosa que
+   convincente.
+
+Lo que sí sostienen los datos que la plataforma genera de verdad es **RQ1 y RQ3**: un retrato de
+evento, dentro de la cohorte, sin recuerdo de por medio, y su cruce con la percepción. El artículo
+se apoya en esos dos y lleva RQ4 como comparación secundaria y declaradamente frágil.
+
+**Esto no significa que la línea base sobre.** Sigue mereciendo la pena recogerla (§9) y sigue
+caducando: una comparación frágil **declarada como frágil** añade contexto, y si al final no se
+puede recoger, el artículo se sostiene sin ella. Lo que no se puede es construirlo encima.
 
 ---
 
-## 2. ¿Uno, dos, o uno con las dos preguntas?
+## 2. Un solo artículo
 
-**Dos artículos, pero no partidos por P1 y P2.** Partirlos así daría dos artículos flojos que se
-citan el uno al otro para justificar su propia mitad. El corte que sí funciona es **el sistema** por
-un lado y **la evidencia** por otro, que son dos géneros distintos, con dos públicos y dos
-calendarios:
+**Decisión del 15-12-2026** (ver §11). Un artículo, en inglés, para una **revista de docencia**:
+*IEEE Transactions on Education* como destino principal, con *Computers & Education* y *Assessment
+& Evaluation in Higher Education* como alternativas según hacia dónde tiren los resultados. Envío
+en **2029**, con los datos cerrados. El borrador y sus notas están en [`ARTICULO.md`](ARTICULO.md),
+y el manuscrito con figuras en `docs/articulo/`.
 
-### Artículo A — la herramienta (se puede escribir **ya**)
+**El artículo de herramienta para *SoftwareX* o *JOSS* queda descartado.** La plataforma ya está
+depositada en Zenodo y es citable, que era el 80 % de lo que ese artículo daba; y partir el trabajo
+en dos habría dejado un artículo de software sin evidencia y otro de docencia que se cita a sí
+mismo para no describir la herramienta otra vez.
 
-Un *software paper*: qué resuelve, cómo está construido y por qué así. No necesita ni un dato de
-uso, y hoy está prácticamente listo, porque lo que piden estas revistas es justo lo que el
-repositorio ya tiene: código abierto con licencia, documentación de instalación, pruebas
-automáticas y archivo citable.
-
-- **Destinos razonables**: *SoftwareX* (Elsevier, código abierto, formato breve), *Software
-  Impacts*, o *JOSS* (Journal of Open Source Software, revisión abierta y rápida; exige
-  documentación de instalación y pruebas, que ya existen).
-- **El ángulo que lo hace publicable y no un manual**: no es «otra herramienta de gestión de TFG».
-  Son tres decisiones poco habituales y defendibles:
-  1. **Los permisos son por trabajo y no por rol global.** La misma persona dirige un TFG, codirige
-     un TFM y es doctoranda de su tesis **a la vez**, y el sistema lo sostiene sin trucos. Es el
-     caso que rompe a casi todas las plataformas de este tipo, que asumen «profesor» y «alumno».
-  2. **La frontera de seguridad está en la base de datos, no en la interfaz** (RLS con 243 pruebas
-     que se ejecutan en cada despliegue). Un artículo de herramienta que puede *enseñar* cómo
-     comprueba sus propias garantías de privacidad es raro, y aquí se puede: `SECURITY.md` y
-     `supabase/tests/`.
-  3. **Coste cero y sin servidor propio**, lo que la hace replicable por cualquier grupo sin
-     financiación ni soporte informático — que es la barrera real de adopción de estas
-     herramientas, y suele quedar fuera de los artículos que las presentan.
-- **Qué falta para enviarlo**: redactarlo (4–6 páginas), un DOI de Zenodo del *release*
-  (`CITATION.cff` ya está) y dos o tres figuras (modelo de permisos, flujo de un trabajo, pantalla).
-
-### Artículo B — la evidencia (**2029**, cuando haya n)
-
-P1 + P2 + P3 en un solo artículo, en una revista de docencia universitaria o de tecnología
-educativa.
-
-- **Destinos razonables**: *IEEE Transactions on Education*, *Computers & Education* (exigente en n
-  y en diseño), *Assessment & Evaluation in Higher Education*; en español, *REDU — Revista de
-  Docencia Universitaria*, *RIED* o *Educación XX1*.
-- **Por qué los tres juntos**: sin P1 es un estudio de satisfacción; sin P2, un recuento
-  administrativo; con P3 es una pregunta.
-
-**Orden recomendado**: A ahora (y queda citable), B cuando el n lo permita, citando a A para no
-tener que describir la herramienta otra vez y poder dedicar el espacio al diseño y a los resultados.
+**Qué se conserva de aquel borrador**: la descripción del modelo de permisos y del registro del
+proceso —que en un artículo de docencia no son la contribución, pero sí el apartado de diseño de la
+intervención— y dos de sus tres figuras.
 
 ---
 
@@ -121,6 +173,8 @@ variable no está en esta tabla, **no existe**, por mucho que parezca obvia.
 | **Desenlace** | `academic_works.closure_reason` (`0040`) | Lista cerrada de ocho valores. Se agrupa en tres: *terminado* (`DEFENDIDO`, `ENTREGADO`), *no terminado* (`ABANDONO`, `NO_PRESENTADO`, `BAJA_ACADEMICA`) y *continuó en otro sitio* (`CAMBIO_DE_TEMA`, `CAMBIO_DE_DIRECCION`). Agrupación **decidida ahora**, no después de ver los recuentos |
 | **Retraso** | `academic_works.actual_end_date − expected_end_date` | En días. El `expected_end_date` de referencia es **el primero que se escribió**, que solo se puede saber por `work_history` (`0039`): el de la fila de hoy ya está movido |
 | **Veces que se movió el fin previsto** | `work_history` con `field = 'expected_end_date'` | La variable que no existiría sin la `0039`. Consulta §7.1 de `EXPORTACION.md` |
+| **Posición relativa del primer aplazamiento** | `(changed_at del primer cambio de expected_end_date − start_date) / (primer expected_end_date − start_date)` | **La variable de H1.** 0 = el primer día; 1 = el día del plazo original; > 1 = se movió cuando ya iba tarde. Solo existe gracias a que `work_history` guarda también el valor **inicial**, con su fecha (`0039`, líneas 159–168) |
+| **Aplazó dos o más veces** | Recuento de cambios de `expected_end_date` ≥ 2 | **La variable de H2**, dicotomizada *antes* de ver los datos para que el punto de corte no se elija por conveniencia |
 | **Duración** | `actual_end_date − start_date` | En meses |
 | **Días en cada estado** | `work_history` con `field = 'status'` y `lead()` | Permite «¿cuánto se tarda en pasar de En revisión a Finalizado?». Consulta §7.2 |
 | **Calificación** | `work_members.grade`, `grade_distinction` (`0040`) | **Variable secundaria y con cuidado**: la nota la pone quien dirige, que es parte interesada en que la herramienta funcione. Se informa, no se usa como medida de eficacia |
@@ -193,21 +247,39 @@ Lo que eso permite y lo que no, dicho ahora para no prometer de más:
 
 ## 6. Plan de análisis, preespecificado
 
-1. **Descriptivos** de todo lo de §4, por tipo de trabajo y curso, con n delante de cada media.
-2. **P1**: desenlace (tres grupos de §4.1) × cohorte (pre-plataforma / con plataforma), χ² o prueba
-   exacta de Fisher; retraso en días, Mann–Whitney (no se asume normalidad: con 60–120 trabajos y
-   retrasos muy sesgados a la derecha, la t de Student sobra). Tamaño del efecto: *r* y *V* de
-   Cramer.
-3. **P2**: SUS medio e IC 95 %, comparación con 68 mediante prueba de una muestra; estudiante vs.
-   dirección con Mann–Whitney; los cinco ítems de utilidad, uno a uno, con corrección de
-   comparaciones múltiples (Holm).
-4. **P3**: Spearman entre SUS / utilidad y retraso, duración e índice de uso, **a nivel de
-   trabajo** (promediando las respuestas del mismo trabajo cuando haya dos). Se informa también el
-   caso de discordancia explícita: trabajos con percepción alta y retraso alto, y al revés.
-5. **Cualitativo**: codificación temática de los comentarios, con las categorías construidas desde
-   el material y no decididas de antemano, e informando cuántos comentarios caen en cada una.
-6. **Análisis no previstos**: si se hace alguno, se etiqueta como **exploratorio** en el artículo.
-   Esa palabra es la diferencia entre honesto y no honesto.
+Uno por hipótesis, en este orden, y nada más. Lo que no esté aquí y se haga igual se etiqueta como
+**exploratorio** en el artículo; esa palabra es la diferencia entre honesto y no honesto.
+
+| # | Qué se contrasta | Prueba | Tamaño del efecto |
+|---|---|---|---|
+| 0 | Descriptivos de todo §4, por tipo y curso, con la *n* delante de cada media | — | — |
+| H1 | Posición relativa del primer aplazamiento vs. 0,5 | Wilcoxon de una muestra | *r*, y la mediana con IC |
+| H2a | Nº de aplazamientos × retraso total | Spearman | ρ con IC *bootstrap* |
+| H2b | (≥2 aplazamientos) × (finalizado / no) | Fisher exacta | *V* de Cramer, y RR |
+| H3 | SUS medio vs. 68 | Una muestra (Wilcoxon si hay asimetría) | *d*, e IC del 95 % de la media |
+| H4 | Utilidad percibida, dirección vs. estudiantado | Mann–Whitney; después ítem a ítem con **Holm** | *r* |
+| H5 | Utilidad percibida × retraso, duración e índice de uso, **a nivel de trabajo** | Spearman, IC *bootstrap* | ρ, y el recuento de los cuatro cuadrantes de discordancia |
+| H6 | Retraso por terciles de intensidad de uso | Kruskal–Wallis | ε² |
+| RQ4 | Desenlace × cohorte; retraso × cohorte | χ² o Fisher; Mann–Whitney | *V* de Cramer; *r* |
+
+**Decisiones que se toman ahora para no tomarlas luego:**
+
+- **Nada de normalidad.** Con 40–80 trabajos y retrasos sesgados a la derecha, las pruebas son no
+  paramétricas desde el principio. No se mira la distribución para decidir la prueba: eso es
+  elegir la prueba por el resultado.
+- **Promediado a nivel de trabajo** para H5: cuando un trabajo tenga dos respuestas (estudiante y
+  dirección) se promedian, y se repite el análisis **por separado para cada papel** como
+  sensibilidad. Las dos versiones se informan, salga lo que salga.
+- **Corrección de comparaciones múltiples** (Holm) dentro de cada familia: los cinco ítems de
+  utilidad son una familia; las correlaciones de H5 son otra. Entre familias no se corrige.
+- **Ausentes**: no se imputa nada. Se informa cuántos faltan en cada variable, y la tasa de
+  respuesta **por desenlace**, que es donde se ve el sesgo de que quien abandona no contesta.
+- **Alfa de Cronbach** del SUS y de los cinco ítems de utilidad, que es lo primero que pregunta un
+  revisor de cuestionarios. Para eso la consulta §9.1 de `EXPORTACION.md` saca los ítems **en
+  crudo**: desde una media no se puede calcular.
+- **Cualitativo**: codificación temática de los comentarios, con las categorías construidas desde
+  el material y no decididas de antemano, informando cuántos comentarios caen en cada una. Dos
+  codificadores si se puede, y entonces también el acuerdo.
 
 ---
 
@@ -325,7 +397,10 @@ dejar rastro no sirve para nada.
 
 | Fecha | Qué cambió | Por qué |
 |---|---|---|
-| 15-12-2026 | Versión inicial | — |
+| 15-12-2026 (mañana) | Versión inicial | — |
+| 15-12-2026 (tarde) | §1 reescrita: objetivo, cuatro preguntas y **seis hipótesis** con su contraste, donde antes había tres preguntas y ninguna hipótesis | Sin hipótesis escritas antes de los datos no hay preespecificación que valga: «lo comparamos todo y contamos lo que salió» es selección. Y al escribirlas se vio que las que se sostienen con datos de evento (H1, H2, H5) no son las que estaban en el centro |
+| 15-12-2026 (tarde) | La comparación histórica pasa de **pregunta principal** a **secundaria** (RQ4), y RQ3 pasa a principal | Es recuerdo y no dato, está confundida y no tiene potencia (§1.3). Apoyar el artículo en ella era apoyarlo en su parte más débil |
+| 15-12-2026 (tarde) | Dos artículos → **uno**, en inglés, revista de docencia, 2029 | Decisión de Javier. El de software sobraba teniendo el depósito de Zenodo |
 
 ---
 

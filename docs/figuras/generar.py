@@ -1,6 +1,23 @@
 #!/usr/bin/env python3
 """
-Las figuras del artículo de herramienta (docs/ARTICULO-HERRAMIENTA.md).
+Las figuras del artículo (docs/ARTICULO.md), para IEEE Transactions on Education.
+
+EL NÚMERO DEL FICHERO ES EL NÚMERO DE LA FIGURA EN EL ARTÍCULO. La que no va en
+el artículo —la de arquitectura— no lleva número. Así no hay que acordarse de
+ninguna correspondencia: figura-4-*.svg es la Fig. 4.
+
+CADA FIGURA SIRVE A UNA PARTE DEL ARGUMENTO, y si no sirve a ninguna, sobra:
+
+  1 · permisos      → la contribución de diseño (§III-A)
+  2 · registro      → de dónde sale cada variable (§III-C y Tabla I)
+  3 · diseño        → cohorte, exclusiones y flujo de la muestra (§IV-A)
+  4 · trayectoria   → QUÉ se mide del retraso: define H1 y H2 de un vistazo
+  5 · puente        → la pregunta principal: concordancia percepción/proceso (H5)
+
+Las 3, 4 y 5 son **plantillas**: están dibujadas enteras y los números se
+rellenan en 2029. Una figura diseñada antes de ver los datos es una forma más
+de preespecificar, y además obliga a comprobar hoy que el dato que la figura
+pide existe de verdad.
 
 POR QUÉ UN GENERADOR Y NO TRES SVG ESCRITOS A MANO. Porque una figura de un
 artículo se corrige diez veces: cambia un rótulo, se añade una fila, el revisor
@@ -28,8 +45,6 @@ algún día el destino es una revista española, todas las cadenas están en las
 listas de cada figura y se traducen de una pasada.
 
 Uso:  python3 docs/figuras/generar.py
-Salida: docs/figuras/figura-1-permisos.svg, figura-2-arquitectura.svg,
-        figura-3-ciclo.svg
 """
 from pathlib import Path
 
@@ -101,6 +116,17 @@ def envoltorio(ancho, alto, cuerpo):
             f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{LINEA}"/></marker></defs>\n'
             f'  <rect width="{ancho}" height="{alto}" fill="#ffffff"/>\n'
             + '\n'.join('  ' + l for l in cuerpo) + '\n</svg>\n')
+
+
+def hueco(x, y, ancho=46, alto=22, *, t='n = ?'):
+    """Un dato que se rellena en 2029. Va con borde discontinuo y en monoespaciada
+    para que NADIE lo confunda con un resultado: una figura con números de
+    ejemplo acaba, tarde o temprano, publicada con los números de ejemplo."""
+    return [caja(x, y, ancho, alto, relleno='#ffffff', borde=SUAVE, radio=3,
+                 grosor=1.0, discontinua=True),
+            f'<text x="{x + ancho / 2}" y="{y + 15}" font-family="ui-monospace, Menlo, '
+            f'Consolas, monospace" font-size="12" fill="{SUAVE}" text-anchor="middle">'
+            f'{t}</text>']
 
 
 def rotulo_en_arista(x, y, t):
@@ -283,7 +309,7 @@ def figura_2():
 # plataforma tiene- y debajo, colgando de cada paso, lo único que distingue a
 # esta: en qué tabla queda el rastro. La fila de abajo es el artículo.
 # ----------------------------------------------------------------------------
-def figura_3():
+def figura_2bis():
     c = []
     ANCHO, ALTO = 1180, 470
 
@@ -340,11 +366,286 @@ def figura_3():
     return envoltorio(ANCHO, ALTO, c)
 
 
+# ----------------------------------------------------------------------------
+# Figura 3 · El diseño del estudio y el flujo de la muestra
+#
+# Estilo CONSORT, que es lo que un revisor de docencia espera ver y casi nunca
+# ve en estos articulos: de cuantos se parte, que se excluye y por que, y
+# cuantos quedan en cada pregunta. Dibujarlo AHORA, vacio, obliga a comprobar
+# que cada recuento se puede sacar; y en 2029 es rellenar nueve huecos.
+#
+# La banda de arriba lleva las fechas que hacen creible la preespecificacion:
+# el protocolo se cerro ANTES de que existiera la primera respuesta, y eso se
+# puede comprobar en el historial publico del repositorio.
+# ----------------------------------------------------------------------------
+def figura_3():
+    c = []
+    ANCHO, ALTO = 1180, 720
+
+    # Banda de tiempo. Las fechas son las que hacen creible la preespecificacion:
+    # el protocolo se cerro ANTES de que existiera la primera respuesta, y eso
+    # se puede comprobar en el historial publico del repositorio.
+    c.append(texto(40, 34, 'Timeline', tam=15, peso='bold'))
+    c.append(f'<line x1="40" y1="76" x2="1140" y2="76" stroke="{LINEA}" stroke-width="1.4"/>')
+    for x, fecha, l1, l2 in [
+            (40, 'Nov 2026', 'platform in', 'production use'),
+            (305, 'Dec 2026', 'protocol and analysis plan', 'fixed, before any response'),
+            (610, '2027 \u2013 2029', 'cohort accrues;', 'results not inspected'),
+            (940, '30 Sep 2029', 'data cutoff', '')]:
+        c.append(f'<circle cx="{x + 2}" cy="76" r="5" fill="{ACENTO}"/>')
+        c.append(texto(x + 2, 58, fecha, tam=13, peso='bold', color=ACENTO))
+        c.append(texto(x + 2, 98, l1, tam=12.5, color=SUAVE))
+        if l2:
+            c.append(texto(x + 2, 115, l2, tam=12.5, color=SUAVE))
+
+    # LA COLUMNA PRINCIPAL ES LA COHORTE; las exclusiones SALEN DE ELLA hacia un
+    # lado. Dibujadas en la propia columna -que es como estaban al principio-
+    # se leen como si todos los trabajos pasaran por «excluidos», que es justo
+    # lo contrario de lo que dicen.
+    CX, W = 420, 420
+    EJE = CX + W / 2
+
+    def principal(y, titulo, detalle, alto=78, destacado=False):
+        c.append(caja(CX, y, W, alto, relleno='#ffffff' if destacado else FONDO,
+                      borde=ACENTO if destacado else LINEA,
+                      grosor=1.8 if destacado else 1.2))
+        c.append(texto(CX + 20, y + 30, titulo, tam=14.5, peso='bold'))
+        if detalle:
+            c.append(texto(CX + 20, y + 52, detalle, tam=12.5, color=SUAVE))
+        c.extend(hueco(CX + W - 80, y + alto / 2 - 11))
+
+    def excluidos(y, titulo, detalle):
+        X, AN = 60, 250
+        c.append(caja(X, y, AN, 70, relleno='#ffffff', borde=SUAVE, discontinua=True))
+        c.append(texto(X + 16, y + 26, titulo, tam=13, peso='bold', color=SUAVE))
+        c.append(texto(X + 16, y + 48, detalle, tam=11.5, color=SUAVE))
+        c.extend(hueco(X + AN - 70, y + 14, ancho=56, alto=18, t='n = ?'))
+        # La flecha sale DEL EJE, no del borde de la caja de arriba: si sale de
+        # otro sitio, parece que los excluidos salen de la nada.
+        c.append(flecha(EJE, y + 35, X + AN + 6, y + 35, color=SUAVE))
+
+    c.append(texto(40, 162, 'Flow of projects', tam=15, peso='bold'))
+    principal(186, 'Projects created in the platform', 'all types, all supervisors')
+    c.append(f'<line x1="{EJE}" y1="264" x2="{EJE}" y2="424" stroke="{LINEA}" stroke-width="1.4"/>')
+    excluidos(270, 'Excluded by protocol', 'internal-student academy; demonstrations')
+    excluidos(352, 'Not closed at cutoff', 'still running, or deleted')
+    c.append(flecha(EJE, 414, EJE, 430))
+    principal(430, 'INCLUDED: closed projects', 'undergraduate / master\u2019s / doctoral',
+              alto=84, destacado=True)
+
+    # Por tipo, a la derecha del incluido
+    c.append(flecha(CX + W, 472, CX + W + 50, 472))
+    c.append(caja(CX + W + 50, 418, 290, 108, relleno=FONDO))
+    c.append(texto(CX + W + 72, 446, 'By project type', tam=13.5, peso='bold'))
+    for k, t in enumerate(['undergraduate', 'master\u2019s', 'doctoral']):
+        c.append(texto(CX + W + 72, 472 + k * 22, t, tam=12.5, color=SUAVE))
+        c.extend(hueco(CX + W + 218, 458 + k * 22, ancho=50, alto=18, t='?'))
+
+    # La encuesta cuelga de los incluidos
+    c.append(flecha(EJE, 514, EJE, 548))
+    c.append(caja(CX - 60, 548, W + 120, 128, relleno='#ffffff', borde=ACENTO, grosor=1.8))
+    c.append(texto(CX - 40, 576, 'Questionnaire at closure', tam=14.5, peso='bold'))
+    c.append(texto(CX - 40, 596, 'one invitation per participant, never per project',
+                   tam=12.5, color=SUAVE))
+    for quien, x in [('Students', CX - 40), ('Supervisors', CX + 190)]:
+        c.append(texto(x, 622, quien, tam=13, peso='bold'))
+        for k, (rotulo, y) in enumerate([('invited', 642), ('answered', 662)]):
+            c.append(texto(x, y, rotulo, tam=12, color=SUAVE))
+            c.extend(hueco(x + 78, y - 14, ancho=46, alto=18, t='?'))
+
+    # La cohorte historica, aparte y dicho que es secundaria
+    c.append(caja(880, 186, 260, 166, relleno='#ffffff', borde=SUAVE, discontinua=True))
+    c.append(texto(900, 214, 'Historical cohort', tam=14, peso='bold', color=SUAVE))
+    c.append(texto(900, 234, 'SECONDARY (RQ4)', tam=11.5, peso='bold', color=ALERTA))
+    for k, linea in enumerate(['same group, same project types,', 'before the platform;',
+                               'reconstructed from records,', 'so recalled and not recorded']):
+        c.append(texto(900, 258 + k * 17, linea, tam=12, color=SUAVE))
+    c.extend(hueco(900, 322, t='n = ?'))
+
+    c.append(texto(40, 706, 'Every box is counted; nothing is dropped silently. Boxes with a '
+                            'dashed outline are filled at the 2029 data cutoff.',
+                   tam=12.5, color=SUAVE))
+    return envoltorio(ANCHO, ALTO, c)
+
+
+# ----------------------------------------------------------------------------
+# Figura 4 · Que se mide exactamente del retraso
+#
+# ES LA FIGURA MAS IMPORTANTE DEL ARTICULO y la que no existiria sin la 0039.
+# Un lector entiende «se retraso tres meses»; lo que no entiende sin dibujo es
+# que aqui se mide la TRAYECTORIA: cuando se movio la fecha por primera vez,
+# cuantas veces se movio y cuanto sumo. Las tres variables derivadas se ven de
+# un golpe, y con ellas H1 y H2 se leen sin ir al texto.
+#
+# Es un ESQUEMA, y lo dice en la propia figura. Dibujar aqui datos de ejemplo
+# seria pedir que alguien los cite.
+# ----------------------------------------------------------------------------
+def figura_4():
+    c = []
+    ANCHO, ALTO = 1180, 700
+    X0, X1 = 170, 940          # eje de tiempo
+    Y0 = 430                   # linea base del eje
+    def X(frac):
+        return X0 + frac * (X1 - X0)
+
+    # Reparto del eje. El fin previsto ORIGINAL tiene que estar en el eje de
+    # tiempo, no solo como linea horizontal: sin el no se ve el denominador de
+    # A, y A es una fraccion. Con estos numeros A sale 0,47, que es justo el
+    # caso que H1 predice y se lee sin calcular.
+    T_M1, T_M2, T_PREV, T_FIN = 0.35, 0.62, 0.74, 1.00
+
+    c.append(texto(40, 40, 'What is measured about a delay', tam=17, peso='bold'))
+    c.append(texto(40, 64, 'Schematic. The platform records every value the expected end date '
+                           'ever had, with its timestamp, so the trajectory \u2014 and not only '
+                           'the final gap \u2014 can be measured.', tam=13, color=SUAVE))
+
+    # Ejes
+    c.append(f'<line x1="{X0}" y1="{Y0}" x2="{X1 + 70}" y2="{Y0}" stroke="{TINTA}" '
+             f'stroke-width="1.6" marker-end="url(#punta)"/>')
+    c.append(f'<line x1="{X0}" y1="{Y0}" x2="{X0}" y2="130" stroke="{TINTA}" '
+             f'stroke-width="1.6" marker-end="url(#punta)"/>')
+    c.append(texto(X1 + 80, Y0 + 5, 'calendar time', tam=13, color=SUAVE))
+    c.append(f'<g transform="rotate(-90 86 290)">'
+             f'{texto(86, 290, "expected end date, as recorded", tam=13, color=SUAVE, anclaje="middle")}</g>')
+
+    # La escalera: la fecha prevista solo sube, y cada peldaño es un aplazamiento
+    tramos = [(0.0, T_M1, 350), (T_M1, T_M2, 290), (T_M2, T_FIN, 220)]
+    for x_ini, x_fin, y in tramos:
+        c.append(f'<line x1="{X(x_ini)}" y1="{y}" x2="{X(x_fin)}" y2="{y}" '
+                 f'stroke="{ACENTO}" stroke-width="3"/>')
+    for x_sube, y_de, y_a, n in [(T_M1, 350, 290, 1), (T_M2, 290, 220, 2)]:
+        c.append(f'<line x1="{X(x_sube)}" y1="{y_de}" x2="{X(x_sube)}" y2="{y_a}" '
+                 f'stroke="{ACENTO}" stroke-width="3" stroke-dasharray="5 3"/>')
+        c.append(f'<circle cx="{X(x_sube)}" cy="{(y_de + y_a) / 2}" r="11" fill="#ffffff" '
+                 f'stroke="{ACENTO}" stroke-width="1.6"/>')
+        c.append(texto(X(x_sube), (y_de + y_a) / 2 + 5, str(n), tam=13, peso='bold',
+                       color=ACENTO, anclaje='middle'))
+
+    # El plazo original, en los dos ejes
+    c.append(f'<line x1="{X0}" y1="350" x2="{X1 + 30}" y2="350" stroke="{SUAVE}" '
+             f'stroke-width="1" stroke-dasharray="4 4"/>')
+    c.append(texto(X1 + 38, 346, 'originally', tam=12, color=SUAVE))
+    c.append(texto(X1 + 38, 362, 'expected end', tam=12, color=SUAVE))
+    c.append(f'<line x1="{X(T_PREV)}" y1="350" x2="{X(T_PREV)}" y2="{Y0}" stroke="{SUAVE}" '
+             f'stroke-width="1" stroke-dasharray="4 4"/>')
+
+    # Hitos del eje de tiempo
+    for frac, rotulo in [(0.0, 'start'), (T_M1, 'move 1'), (T_M2, 'move 2'),
+                         (T_PREV, 'originally\nexpected end'), (T_FIN, 'actual end')]:
+        c.append(f'<line x1="{X(frac)}" y1="{Y0 - 6}" x2="{X(frac)}" y2="{Y0 + 6}" '
+                 f'stroke="{TINTA}" stroke-width="1.6"/>')
+        for k, linea in enumerate(rotulo.split('\n')):
+            c.append(texto(X(frac), Y0 + 26 + k * 15, linea, tam=12.5, anclaje='middle',
+                           color=SUAVE if 'originally' in rotulo else TINTA))
+
+    # A · la posicion relativa del primer aplazamiento, con su denominador debajo
+    def corchete(y, x_a, x_b, color):
+        return [f'<line x1="{x_a}" y1="{y}" x2="{x_b}" y2="{y}" stroke="{color}" stroke-width="2"/>',
+                f'<line x1="{x_a}" y1="{y - 6}" x2="{x_a}" y2="{y + 6}" stroke="{color}" stroke-width="2"/>',
+                f'<line x1="{x_b}" y1="{y - 6}" x2="{x_b}" y2="{y + 6}" stroke="{color}" stroke-width="2"/>']
+
+    c.extend(corchete(Y0 + 72, X0, X(T_M1), ALERTA))
+    c.append(texto(X(T_M1) + 12, Y0 + 77, 'time to the first move', tam=12.5, color=ALERTA))
+    c.extend(corchete(Y0 + 108, X0, X(T_PREV), SUAVE))
+    c.append(texto(X(T_PREV) + 12, Y0 + 113, 'originally planned duration', tam=12.5, color=SUAVE))
+
+    c.append(caja(X0, Y0 + 132, 560, 62, relleno='#ffffff', borde=ALERTA))
+    c.append(texto(X0 + 16, Y0 + 155, 'A \u00b7 the ratio of the two \u2014 here 0.47',
+                   tam=13.5, peso='bold'))
+    c.append(texto(X0 + 16, Y0 + 176, 'H1: it is below 0.5, so a delay announces itself while '
+                                      'there is still time to act', tam=12.5, color=SUAVE))
+
+    # B · el numero de aplazamientos
+    c.append(caja(X0 + 26, 148, 330, 62, relleno='#ffffff', borde=ALERTA))
+    c.append(texto(X0 + 42, 171, 'B \u00b7 number of moves  =  2', tam=13.5, peso='bold'))
+    c.append(texto(X0 + 42, 192, 'H2: two or more is the warning sign', tam=12.5, color=SUAVE))
+
+    # C · el retraso total
+    c.extend([f'<line x1="{X1 + 8}" y1="220" x2="{X1 + 8}" y2="350" stroke="{ALERTA}" stroke-width="2"/>',
+              f'<line x1="{X1 + 2}" y1="220" x2="{X1 + 14}" y2="220" stroke="{ALERTA}" stroke-width="2"/>',
+              f'<line x1="{X1 + 2}" y1="350" x2="{X1 + 14}" y2="350" stroke="{ALERTA}" stroke-width="2"/>'])
+    c.append(texto(X1 + 22, 278, 'C \u00b7 total', tam=13, peso='bold'))
+    c.append(texto(X1 + 22, 296, 'slippage', tam=13, peso='bold'))
+
+    c.append(texto(40, 668, 'A conventional schema keeps only the current value, so it yields C '
+                            'and nothing else. A and B exist only because every earlier value was '
+                            'written down as it changed.', tam=13, color=ACENTO))
+    return envoltorio(ANCHO, ALTO, c)
+
+
+# ----------------------------------------------------------------------------
+# Figura 5 · La pregunta principal, dibujada antes de tener la respuesta
+#
+# El articulo se juega aqui: si la percepcion y el proceso van por libre, los
+# cuestionarios de satisfaccion -con los que se evalua media docena de
+# herramientas docentes al ano- no bastan. La figura pone los cuatro cuadrantes
+# con nombre y deja el recuento en blanco.
+#
+# SIN PUNTOS DE EJEMPLO, a proposito. Una nube de puntos inventada en una
+# plantilla acaba leida como un resultado, y ya no hay forma de desmentirlo.
+# ----------------------------------------------------------------------------
+def figura_5():
+    c = []
+    ANCHO, ALTO = 1180, 660
+    X0, X1, Y0, Y1 = 220, 900, 540, 120
+    MX, MY = (X0 + X1) / 2, (Y0 + Y1) / 2
+
+    c.append(texto(40, 40, 'Do perception and process agree?', tam=17, peso='bold'))
+    c.append(texto(40, 64, 'Template for the primary analysis (H5). One point per project; '
+                           'the counts in each quadrant are filled at the 2029 cutoff.',
+                   tam=13, color=SUAVE))
+
+    c.append(caja(X0, Y1, X1 - X0, Y0 - Y1, relleno='#ffffff'))
+    c.append(f'<line x1="{MX}" y1="{Y1}" x2="{MX}" y2="{Y0}" stroke="{LINEA}" '
+             f'stroke-width="1.2" stroke-dasharray="6 4"/>')
+    c.append(f'<line x1="{X0}" y1="{MY}" x2="{X1}" y2="{MY}" stroke="{LINEA}" '
+             f'stroke-width="1.2" stroke-dasharray="6 4"/>')
+
+    # Ejes
+    c.append(texto((X0 + X1) / 2, Y0 + 40, 'perceived usefulness at project level  (1 \u2013 5)',
+                   tam=13.5, anclaje='middle'))
+    c.append(texto(X0 - 10, Y0 + 20, 'low', tam=12, color=SUAVE, anclaje='middle'))
+    c.append(texto(X1 + 10, Y0 + 20, 'high', tam=12, color=SUAVE, anclaje='middle'))
+    c.append(f'<g transform="rotate(-90 110 330)">'
+             f'{texto(110, 330, "slippage of the expected end date  (days)", tam=13.5, anclaje="middle")}</g>')
+    c.append(texto(X0 - 24, Y1 + 10, 'high', tam=12, color=SUAVE, anclaje='end'))
+    c.append(texto(X0 - 24, Y0 - 4, 'on time', tam=12, color=SUAVE, anclaje='end'))
+
+    cuadrantes = [
+        (X0, Y1, 'It slipped, and they say it did not help', 'concordant', SUAVE),
+        (MX, Y1, 'It slipped, and they say it helped', 'DISCORDANT', ALERTA),
+        (X0, MY, 'On time, and they say it did not help', 'DISCORDANT', ALERTA),
+        (MX, MY, 'On time, and they say it helped', 'concordant', SUAVE),
+    ]
+    for x, y, rotulo, clase, color in cuadrantes:
+        c.append(texto(x + 24, y + 32, rotulo, tam=13, peso='bold'))
+        c.append(texto(x + 24, y + 52, clase, tam=11.5, peso='bold', color=color))
+        c.extend(hueco(x + 24, y + 62, ancho=60, t='n = ?'))
+
+    c.append(caja(940, 120, 200, 200, relleno=FONDO))
+    c.append(texto(960, 148, 'Pre-specified', tam=13.5, peso='bold'))
+    for k, linea in enumerate(['H5: the association', 'does NOT reach',
+                               '|\u03c1| = 0.30.', '',
+                               'Reported either way,', 'with a bootstrap CI',
+                               'and the four counts.', '',
+                               'If it is reached, H5', 'is falsified, and the',
+                               'paper says so.']):
+        c.append(texto(960, 172 + k * 16, linea, tam=11.5, color=SUAVE))
+
+    c.append(texto(40, 614, 'The two discordant quadrants are the point of the study: a tool can '
+                            'be liked and change nothing, or be resented and still help.',
+                   tam=13, color=ACENTO))
+    return envoltorio(ANCHO, ALTO, c)
+
+
 if __name__ == '__main__':
     for nombre, figura in [
         ('figura-1-permisos.svg', figura_1()),
-        ('figura-2-arquitectura.svg', figura_2()),
-        ('figura-3-ciclo.svg', figura_3()),
+        ('figura-2-registro.svg', figura_2bis()),
+        ('figura-3-diseno.svg', figura_3()),
+        ('figura-4-trayectoria.svg', figura_4()),
+        ('figura-5-puente.svg', figura_5()),
+        ('figura-arquitectura.svg', figura_2()),
     ]:
         (SALIDA / nombre).write_text(figura, encoding='utf-8')
         print(f'{nombre}: {len(figura)} bytes')
