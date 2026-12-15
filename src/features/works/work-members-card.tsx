@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Search, UserMinus, UserPlus } from 'lucide-react'
+import { GraduationCap, Plus, Search, UserMinus, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -23,8 +23,12 @@ import { useAuth } from '@/features/auth/auth-context'
 import { peopleRepo, type PersonFound } from '@/data/repositories/people.repo'
 import { useWorkRoles } from '@/hooks/use-catalogs'
 import { avisoDeDireccion } from '@/domain/works/direccion'
+import {
+  calificacionEnLetra, formatoDeNota, mencionesParaNivel, parseNota, rotuloDeMencion,
+} from '@/domain/works/desenlace'
 import { memberFormSchema, type MemberFormValues } from '@/schemas/work'
 import type { WorkCapabilities } from '@/domain/permissions/work-capabilities'
+import type { WorkMemberRow } from '@/data/types/database'
 
 export function WorkMembersCard({ work, caps }: { work: WorkWithRelations; caps: WorkCapabilities }) {
   const [open, setOpen] = React.useState(false)
@@ -42,6 +46,27 @@ export function WorkMembersCard({ work, caps }: { work: WorkWithRelations; caps:
 
   const { userId } = useAuth()
   const roles = useWorkRoles()
+
+  /**
+   * LA CALIFICACIÓN (migración 0040), en la fila de quien hace el trabajo.
+   *
+   * Aquí y no en la cabecera del trabajo porque la nota es de la PERSONA: un
+   * trabajo con dos alumnos tiene dos notas, y una sola en la ficha sería falsa
+   * para uno de los dos. Quien la puede escribir es quien gestiona
+   * participantes, que es lo que exige `wm_write`: la pantalla no decide nada,
+   * solo evita ofrecer un botón que iba a fallar.
+   */
+  const [calificando, setCalificando] = React.useState<WorkWithRelations['members'][number] | null>(null)
+
+  /* En consulta aparte, y `null` mientras la migración no esté pegada: ver
+     `worksRepo.grades`. Con `null` no se enseña nada —ni nota ni botón—, que es
+     lo honesto: no es que nadie tenga nota, es que todavía no se puede saber. */
+  const calificaciones = useQuery({
+    queryKey: qk.works.calificaciones(work.id),
+    queryFn: () => worksRepo.grades(work.id),
+    staleTime: 60_000,
+  })
+  const notas = calificaciones.data ?? null
 
   // Atajo para el caso más común al crear un trabajo: el director se asigna a
   // sí mismo. Sin esto había que abrir el diálogo y buscarse en una lista que,
@@ -75,7 +100,14 @@ export function WorkMembersCard({ work, caps }: { work: WorkWithRelations; caps:
       </CardHeader>
 
       <CardContent className="space-y-4 pt-0">
-        <Group label="Estudiantes" members={students} caps={caps} onRemove={(id) => remove.mutate(id)} />
+        <Group
+          label="Estudiantes"
+          members={students}
+          caps={caps}
+          onRemove={(id) => remove.mutate(id)}
+          notas={notas}
+          onCalificar={notas === null ? undefined : (m) => setCalificando(m)}
+        />
         <Group label="Dirección" members={supervisors} caps={caps} onRemove={(id) => remove.mutate(id)} />
         {/* Se enseña aunque nadie esté añadiendo a nadie: un trabajo puede
             venir pasado de antes, o alguien pudo bajar el número del catálogo
@@ -127,17 +159,28 @@ export function WorkMembersCard({ work, caps }: { work: WorkWithRelations; caps:
       </CardContent>
 
       <AddMemberDialog open={open} onOpenChange={setOpen} work={work} />
+      <GradeDialog
+        miembro={calificando}
+        nota={calificando === null ? null : notas?.[calificando.id] ?? null}
+        nivel={work.work_type?.academic_level ?? null}
+        workId={work.id}
+        onClose={() => setCalificando(null)}
+      />
     </Card>
   )
 }
 
 function Group({
-  label, members, caps, onRemove,
+  label, members, caps, onRemove, notas, onCalificar,
 }: {
   label: string
   members: WorkWithRelations['members']
   caps: WorkCapabilities
   onRemove: (id: string) => void
+  /** Por identificador de participante; `null` mientras falte la migración `0040`. */
+  notas?: Record<string, { grade: number | null; grade_distinction: 'MATRICULA_HONOR' | 'CUM_LAUDE' | null }> | null
+  /** Solo lo recibe el grupo de estudiantes: la nota es de quien hace el trabajo. */
+  onCalificar?: (m: WorkWithRelations['members'][number]) => void
 }) {
   if (members.length === 0) return null
   return (
@@ -152,6 +195,43 @@ function Group({
               {m.is_primary && <Badge variant="secondary" className="ml-1.5">principal</Badge>}
             </span>
             <ToneBadge tone={m.role?.is_student ? 'sky' : 'violet'}>{m.role?.name}</ToneBadge>
+            {/* La nota, en la fila. Se enseña a quien la puede ver —cualquier
+                participante del trabajo, que es lo que deja `wm_select`— y se
+                abre a quien la puede escribir. Sin nota no se pone «—»: se
+                ofrece el botón a quien califica, y a los demás no se les
+                enseña un hueco que no les dice nada. */}
+            {m.role?.is_student && (() => {
+              const nota = notas?.[m.id]
+              if (!nota || (nota.grade === null && nota.grade_distinction === null)) return null
+              return (
+                <span
+                  className="shrink-0 whitespace-nowrap text-sm font-medium"
+                  title={[
+                    calificacionEnLetra(nota.grade),
+                    rotuloDeMencion(nota.grade_distinction),
+                  ].filter(Boolean).join(' · ') || undefined}
+                >
+                  {formatoDeNota(nota.grade) ?? '—'}
+                  {nota.grade_distinction !== null && (
+                    <Badge variant="secondary" className="ml-1.5">
+                      {nota.grade_distinction === 'MATRICULA_HONOR' ? 'MH' : 'cum laude'}
+                    </Badge>
+                  )}
+                </span>
+              )
+            })()}
+            {m.role?.is_student && caps.canManageMembers && onCalificar && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                onClick={() => onCalificar(m)}
+                aria-label={`Calificar a ${m.profile?.full_name ?? 'esta persona'}`}
+                title="Calificación"
+              >
+                <GraduationCap />
+              </Button>
+            )}
             {caps.canManageMembers && (
               <Button variant="ghost" size="icon" className="size-7" onClick={() => onRemove(m.id)} aria-label="Retirar participante">
                 <UserMinus />
@@ -368,6 +448,138 @@ function AddMemberDialog({
             <Button type="submit" loading={add.isPending}><Plus /> Añadir</Button>
           </DialogFooter>
         </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/**
+ * La calificación de una persona en este trabajo (migración 0040).
+ *
+ * POR QUÉ UNA VENTANA Y NO UN CAMPO EN LA FILA. Son dos datos que se ponen
+ * juntos y una sola vez —la nota y la mención—, y la fila ya lleva nombre,
+ * función, insignia de principal y botón de quitar: un campo más la rompe en
+ * móvil. La ventana además deja sitio para decir las dos cosas que no se ven:
+ * de dónde sale la nota y quién la lee.
+ *
+ * LO QUE **NO** HACE ESTA PANTALLA:
+ *
+ *  · No comprueba quién puede calificar. Eso lo hace `wm_write` en la base
+ *    (0003) y por eso el repositorio pide la fila de vuelta: un UPDATE que la
+ *    política filtra devuelve cero filas SIN ERROR, y sin esa comprobación
+ *    saldría «guardada» sin haber guardado nada.
+ *  · No comprueba que la fila sea de un estudiante. Lo hace un disparador, y se
+ *    cubre además no enseñando el botón en las filas de dirección.
+ *
+ * El rango sí se valida aquí, con `parseNota`, pero no «por seguridad»: es para
+ * poder decir «va de 0 a 10» con palabras en lugar de enseñar el error de
+ * PostgreSQL con el nombre de la restricción dentro.
+ */
+function GradeDialog({
+  miembro, nota: actual, nivel, workId, onClose,
+}: {
+  miembro: WorkWithRelations['members'][number] | null
+  nota: { grade: number | null; grade_distinction: WorkMemberRow['grade_distinction'] } | null
+  nivel: string | null
+  workId: string
+  onClose: () => void
+}) {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [nota, setNota] = React.useState('')
+  const [mencion, setMencion] = React.useState('')
+  const [error, setError] = React.useState<string | null>(null)
+
+  /* Al abrir, lo que ya hubiera: esto se edita más veces de las que se crea
+     —primero llega la nota del acta y después la mención—, y una ventana que
+     abre en blanco invita a borrar sin querer la mitad que ya estaba. */
+  React.useEffect(() => {
+    if (miembro === null) return
+    setNota(actual?.grade == null ? '' : formatoDeNota(actual.grade) ?? '')
+    setMencion(actual?.grade_distinction ?? '')
+    setError(null)
+  }, [miembro, actual])
+
+  const guardar = useMutation({
+    mutationFn: (v: { nota: number | null; mencion: WorkMemberRow['grade_distinction'] }) =>
+      worksRepo.setGrade(miembro!.id, v.nota, v.mencion),
+    onSuccess: (_r, v) => {
+      void qc.invalidateQueries({ queryKey: qk.works.calificaciones(workId) })
+      toast.push(
+        'success',
+        v.nota === null && v.mencion === null ? 'Calificación borrada.' : 'Calificación guardada.',
+      )
+      onClose()
+    },
+    onError: (e) => toast.push('error', errorMessage(e)),
+  })
+
+  const menciones = mencionesParaNivel(nivel)
+
+  return (
+    <Dialog open={miembro !== null} onOpenChange={(v) => { if (!v) onClose() }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Calificación</DialogTitle>
+          <DialogDescription>
+            {miembro?.profile?.full_name ?? 'Participante'}, en este trabajo. La nota es de la
+            persona y no del trabajo: si hay dos estudiantes, cada cual tiene la suya.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="nota">Nota (0 a 10)</Label>
+            <Input
+              id="nota"
+              inputMode="decimal"
+              placeholder="Sin calificar"
+              value={nota}
+              onChange={(e) => { setNota(e.target.value); setError(null) }}
+            />
+            {error !== null && <FieldError>{error}</FieldError>}
+            <p className="text-xs text-muted-foreground">
+              Con coma o con punto, hasta dos decimales. Dejarlo en blanco es «sin calificar», que
+              no es lo mismo que un cero.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="mencion">Mención</Label>
+            <Select id="mencion" value={mencion} onChange={(e) => setMencion(e.target.value)}>
+              <option value="">Sin mención</option>
+              {menciones.map((m) => (
+                <option key={m.valor} value={m.valor}>{m.rotulo}</option>
+              ))}
+            </Select>
+            {/* Se ofrece la del nivel académico del tipo de trabajo: «cum laude»
+                es de tesis y «matrícula de honor», de grado y máster. Ofrecer
+                las dos siempre invita a elegir la que no es, y un dato que las
+                mezcla no se puede contar después. */}
+          </div>
+
+          <p className="rounded-md border bg-muted/40 p-2.5 text-xs text-muted-foreground">
+            La ven los participantes del trabajo, igual que el resto de la ficha. No sale en los
+            listados generales ni en el panel de nadie más.
+          </p>
+        </div>
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button
+            loading={guardar.isPending}
+            onClick={() => {
+              const leida = parseNota(nota)
+              if (!leida.ok) { setError(leida.error); return }
+              guardar.mutate({
+                nota: leida.valor,
+                mencion: mencion === '' ? null : (mencion as WorkMemberRow['grade_distinction']),
+              })
+            }}
+          >
+            Guardar
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

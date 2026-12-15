@@ -202,6 +202,23 @@ export type AcademicWorkRow = {
   actual_end_date: string | null
   defense_date: string | null
   progress_override: number | null
+  /**
+   * POR QUÉ acabó (migración 0040). Lista cerrada: existe para poder contarlo,
+   * y un texto libre produce cuatro maneras de escribir «abandono» que no se
+   * agrupan. Para un trabajo finalizado suele ser evidente y es opcional; para
+   * uno cancelado es todo el dato, porque «cancelado» no distingue un abandono
+   * de un cambio de dirección, y solo una de esas dos cosas se puede prevenir.
+   */
+  closure_reason:
+    | 'DEFENDIDO' | 'ENTREGADO' | 'NO_PRESENTADO' | 'ABANDONO'
+    | 'CAMBIO_DE_TEMA' | 'CAMBIO_DE_DIRECCION' | 'BAJA_ACADEMICA' | 'OTRO'
+    | null
+  /**
+   * El matiz, en texto, que no se analiza. **Lo lee también el alumno**, como
+   * todo lo de esta tabla: lo que no se le pueda decir a la cara va en las
+   * notas privadas de reunión, que son otra tabla justamente por esto.
+   */
+  closure_note: string | null
   is_archived: boolean
   created_by: string | null
   created_at: string
@@ -219,6 +236,22 @@ export type WorkMemberRow = {
   start_date: string | null
   end_date: string | null
   status: 'ACTIVE' | 'INACTIVE'
+  /**
+   * La calificación de ESA PERSONA en ESE trabajo (migración 0040), de 0 a 10.
+   *
+   * Va aquí y no en `academic_works` porque un trabajo puede tener dos alumnos
+   * —`work_types.allows_multiple_students`— y una sola nota en la cabecera
+   * sería falsa para uno de los dos. Además la cabecera de `academic_works`
+   * (0002) es explícita: toda participación vive en `work_members`.
+   *
+   * Dos reglas que NO están aquí: solo se le puede poner a una fila con función
+   * de estudiante (disparador de la 0040) y solo la escribe quien administra el
+   * trabajo o tiene `can_manage_members` (`wm_write`, 0003), de modo que un
+   * alumno no se puede poner nota.
+   */
+  grade: number | null
+  /** Matrícula de honor (grado y máster) o cum laude (tesis). Admite ir sin nota. */
+  grade_distinction: 'MATRICULA_HONOR' | 'CUM_LAUDE' | null
   created_by: string | null
   created_at: string
   updated_at: string
@@ -682,8 +715,8 @@ export type Database = {
         | 'is_student' | 'is_supervisory' | 'can_manage_plan' | 'can_see_private_notes'
         | 'can_validate_deliverables' | 'can_manage_members'>>
       document_types: Table<DocumentTypeRow, Auto<DocumentTypeRow, 'id' | 'organization_id' | 'display_order' | 'is_active'>>
-      academic_works: Table<AcademicWorkRow, Auto<AcademicWorkRow, 'id' | 'research_group_id' | 'program_id' | 'academic_year_id' | 'research_line_id' | 'description' | 'objectives' | 'hypothesis' | 'methodology' | 'keywords' | 'notes' | 'start_date' | 'expected_end_date' | 'actual_end_date' | 'defense_date' | 'progress_override' | 'is_archived' | 'created_by' | 'created_at' | 'updated_at' | 'deleted_at'>>
-      work_members: Table<WorkMemberRow, Auto<WorkMemberRow, 'id' | 'is_primary' | 'permissions' | 'start_date' | 'end_date' | 'status' | 'created_by' | 'created_at' | 'updated_at'>>
+      academic_works: Table<AcademicWorkRow, Auto<AcademicWorkRow, 'id' | 'research_group_id' | 'program_id' | 'academic_year_id' | 'research_line_id' | 'description' | 'objectives' | 'hypothesis' | 'methodology' | 'keywords' | 'notes' | 'start_date' | 'expected_end_date' | 'actual_end_date' | 'defense_date' | 'progress_override' | 'closure_reason' | 'closure_note' | 'is_archived' | 'created_by' | 'created_at' | 'updated_at' | 'deleted_at'>>
+      work_members: Table<WorkMemberRow, Auto<WorkMemberRow, 'id' | 'is_primary' | 'permissions' | 'start_date' | 'end_date' | 'status' | 'grade' | 'grade_distinction' | 'created_by' | 'created_at' | 'updated_at'>>
       tasks: Table<TaskRow, Auto<TaskRow, 'id' | 'parent_task_id' | 'milestone_id' | 'description' | 'assignee_id' | 'status' | 'priority' | 'start_date' | 'due_date' | 'completed_at' | 'order_index' | 'board_column_id' | 'template_task_id' | 'color' | 'deleted_at' | 'created_by' | 'created_at' | 'updated_at'>>
       board_columns: Table<BoardColumnRow, Auto<BoardColumnRow, 'id' | 'color' | 'display_order' | 'created_at'>>
       milestones: Table<MilestoneRow, Auto<MilestoneRow, 'id' | 'phase_id' | 'description' | 'is_met' | 'met_at' | 'order_index' | 'created_at'>>

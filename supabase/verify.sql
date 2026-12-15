@@ -648,6 +648,52 @@ with comprobaciones as (
               else (select count(*)::text || ' cambios guardados' from work_history) end
 
   union all
+  -- 5.vicies La 0040: la calificacion y el desenlace. Lo que se vigila no es
+  --          que las columnas existan -eso se ve en cualquier pantalla- sino
+  --          las dos reglas que las hacen fiables y que se pueden perder sin
+  --          ruido: que la nota no quepa en una fila de supervision (si se
+  --          pierde, la media del curso mezcla a quien hace el trabajo con
+  --          quien lo dirige) y que el desenlace NO haya entrado en la lista
+  --          blanca del alumno (si entra, cada cual declara como acabo lo suyo).
+  select 30, 'migracion 0040: la nota es del alumno y el desenlace de quien dirige',
+         case when to_regclass('public.work_members') is not null
+                   and exists (select 1 from information_schema.columns
+                                where table_schema = 'public' and table_name = 'work_members'
+                                  and column_name = 'grade')
+                   and exists (select 1 from pg_constraint
+                                where conname = 'work_members_grade_rango')
+                   and exists (select 1 from pg_constraint
+                                where conname = 'academic_works_closure_reason_valido')
+                   and exists (select 1 from pg_trigger
+                                where tgrelid = 'public.work_members'::regclass
+                                  and tgname = 'work_members_grade_solo_al_alumno'
+                                  and tgtype & 4 = 4 and tgtype & 16 = 16)
+                   and coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'app'
+                                    and p.proname = 'enforce_work_update_scope'), '')
+                       not like '%closure_reason%'
+              then 'OK' else 'FALLO' end,
+         case when not exists (select 1 from information_schema.columns
+                                where table_schema = 'public' and table_name = 'work_members'
+                                  and column_name = 'grade') then 'falta la 0040'
+              when not exists (select 1 from pg_trigger
+                                where tgrelid = 'public.work_members'::regclass
+                                  and tgname = 'work_members_grade_solo_al_alumno')
+                then 'FALTA EL DISPARADOR: se le puede poner nota a un director'
+              when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'app'
+                                and p.proname = 'enforce_work_update_scope'), '')
+                   like '%closure_reason%'
+                then 'EL DESENLACE HA ENTRADO EN LA LISTA BLANCA DEL ALUMNO'
+              when not exists (select 1 from pg_constraint
+                                where conname = 'academic_works_closure_reason_valido')
+                then 'FALTA LA LISTA CERRADA DE MOTIVOS: el recuento por motivo no se puede agrupar'
+              else (select count(*)::text || ' trabajos con desenlace escrito'
+                      from academic_works where closure_reason is not null) end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE

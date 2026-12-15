@@ -31,6 +31,8 @@ export const qk = {
     list: (filters: unknown) => ['works', 'list', filters] as const,
     detail: (id: string) => ['works', 'detail', id] as const,
     members: (id: string) => ['works', id, 'members'] as const,
+    /** Las calificaciones de un trabajo (0040): consulta aparte, ver `worksRepo.grades`. */
+    calificaciones: (id: string) => ['works', id, 'calificaciones'] as const,
     archived: ['works', 'archived'] as const,
   },
 

@@ -20,12 +20,14 @@ import { useToast } from '@/components/ui/toast'
 import { qk } from '@/lib/query-keys'
 import { errorMessage } from '@/lib/supabase'
 import { worksRepo } from '@/data/repositories/works.repo'
+import type { AcademicWorkRow } from '@/data/types/database'
 import { tasksRepo } from '@/data/repositories/tasks.repo'
 import { useWorkStatuses, useWorkTypeStatuses } from '@/hooks/use-catalogs'
 import { useAuth } from '@/features/auth/auth-context'
 import { resolveWorkCapabilities } from '@/domain/permissions/work-capabilities'
 import { computeWorkProgress, daysUntil, attentionReasons, ATTENTION_LABELS } from '@/domain/works/progress'
 import { statusesForWorkType } from '@/domain/works/statuses'
+import { MOTIVOS_DE_CIERRE, rotuloDeMotivo } from '@/domain/works/desenlace'
 import { WorkMembersCard } from '@/features/works/work-members-card'
 import { DocumentsCard } from '@/features/documents/documents-card'
 import { MeetingsCard } from '@/features/meetings/meetings-card'
@@ -107,6 +109,27 @@ export function WorkDetailPage() {
         'success',
         valor === null ? 'Progreso académico: sin valorar.' : `Progreso académico: ${valor} %.`,
       )
+    },
+    onError: (e) => toast.push('error', errorMessage(e)),
+  })
+
+  /**
+   * EL DESENLACE (migración 0040). Va con el estado y no en el formulario de
+   * edición, por una razón concreta: el estado se cambia AQUÍ, en este
+   * desplegable, que es donde se cierra un trabajo. Preguntar el motivo en otra
+   * pantalla significa no preguntarlo nunca, y un motivo vacío convierte
+   * «Cancelado» en la palabra que tapa cuatro cosas distintas.
+   */
+  const setDesenlace = useMutation({
+    mutationFn: (v: { motivo: string | null; nota: string | null }) =>
+      worksRepo.update(id!, {
+        closure_reason: v.motivo as AcademicWorkRow['closure_reason'],
+        closure_note: v.nota,
+      }),
+    onSuccess: (_row, v) => {
+      void qc.invalidateQueries({ queryKey: qk.works.detail(id!) })
+      void qc.invalidateQueries({ queryKey: qk.works.all })
+      toast.push('success', v.motivo === null ? 'Desenlace borrado.' : 'Desenlace guardado.')
     },
     onError: (e) => toast.push('error', errorMessage(e)),
   })
@@ -311,6 +334,20 @@ export function WorkDetailPage() {
                   <ToneBadge tone={w.status?.color ?? null}>{w.status?.name}</ToneBadge>
                 )}
               </div>
+
+              {/* EL DESENLACE, solo cuando el estado ya es terminal: a un
+                  trabajo en marcha no se le pregunta cómo acabó. Aparece justo
+                  debajo del desplegable que lo acaba de cerrar, que es el
+                  único momento en que alguien se acuerda del motivo. */}
+              {w.status?.is_terminal && (
+                <Desenlace
+                  motivo={w.closure_reason ?? null}
+                  nota={w.closure_note ?? null}
+                  puedeEditar={caps.canEditWork}
+                  guardando={setDesenlace.isPending}
+                  onGuardar={(motivo, nota) => setDesenlace.mutate({ motivo, nota })}
+                />
+              )}
 
               {/* Las DOS cifras, separadas y etiquetadas. Nunca una sola. */}
               <div className="grid grid-cols-2 gap-3">
@@ -603,6 +640,110 @@ function FinReal({
           onClick={() => onGuardar(texto === '' ? null : texto)}
         >
           <Check /> {texto === '' ? 'Borrar la fecha' : 'Guardar el fin real'}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * El desenlace: por qué acabó, y el matiz en una línea.
+ *
+ * MISMO REPARTO QUE EL FIN REAL —se lee si no se puede editar, se escribe si
+ * sí— y mismo botón que solo sale cuando algo ha cambiado.
+ *
+ * DOS COSAS QUE DECIDEN CÓMO SE VE ESTO:
+ *
+ *  a) Sin motivo escrito no pone «—», pone que falta. Un guion se lee como «no
+ *     aplica» y aquí sí aplica: el trabajo está cerrado y nadie dijo por qué,
+ *     que es justo lo que esta migración viene a arreglar.
+ *  b) La nota avisa de quién la lee. `academic_works` la ven todos los
+ *     participantes, el alumno incluido, y alguien que acaba de cerrar un
+ *     trabajo por abandono puede escribir ahí lo que le diría a un colega. Para
+ *     eso están las notas privadas de reunión, y se dice con todas las letras.
+ */
+function Desenlace({
+  motivo, nota, puedeEditar, guardando, onGuardar,
+}: {
+  motivo: string | null
+  nota: string | null
+  puedeEditar: boolean
+  guardando: boolean
+  onGuardar: (motivo: string | null, nota: string | null) => void
+}) {
+  const [elegido, setElegido] = React.useState(motivo ?? '')
+  const [texto, setTexto] = React.useState(nota ?? '')
+  React.useEffect(() => { setElegido(motivo ?? ''); setTexto(nota ?? '') }, [motivo, nota])
+
+  if (!puedeEditar) {
+    return (
+      <div className="border-t pt-3">
+        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Desenlace
+        </p>
+        <p className="text-sm">{rotuloDeMotivo(motivo) ?? 'Sin indicar'}</p>
+        {nota && <p className="mt-1 text-sm text-muted-foreground">{nota}</p>}
+      </div>
+    )
+  }
+
+  const cambiado = (elegido === '' ? null : elegido) !== motivo
+    || (texto.trim() === '' ? null : texto.trim()) !== nota
+  const pista = MOTIVOS_DE_CIERRE.find((m) => m.valor === elegido)?.pista
+
+  return (
+    <div className="space-y-1.5 border-t pt-3">
+      <Label htmlFor="desenlace" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Desenlace
+      </Label>
+      <Select
+        id="desenlace"
+        value={elegido}
+        onChange={(e) => setElegido(e.target.value)}
+      >
+        <option value="">Sin indicar</option>
+        {MOTIVOS_DE_CIERRE.map((m) => (
+          <option key={m.valor} value={m.valor}>{m.rotulo}</option>
+        ))}
+      </Select>
+      {pista && <p className="text-xs text-muted-foreground">{pista}</p>}
+
+      {elegido !== '' && (
+        <>
+          <Input
+            aria-label="Nota sobre el desenlace"
+            placeholder="Matiz, en una línea (opcional)"
+            className="h-8"
+            maxLength={300}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Esta nota <strong>la lee también el alumno</strong>, como todo lo de la ficha. Lo que no
+            se le pueda decir a la cara va en las notas privadas de una reunión.
+          </p>
+        </>
+      )}
+
+      {elegido === '' && motivo === null && (
+        <p className="text-xs text-muted-foreground">
+          El trabajo está cerrado y no consta por qué. «Cancelado» tapa en la misma palabra un
+          abandono, un cambio de tema y una baja en la titulación.
+        </p>
+      )}
+
+      {cambiado && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 w-full"
+          loading={guardando}
+          onClick={() => onGuardar(
+            elegido === '' ? null : elegido,
+            texto.trim() === '' ? null : texto.trim(),
+          )}
+        >
+          <Check /> {elegido === '' ? 'Borrar el desenlace' : 'Guardar el desenlace'}
         </Button>
       )}
     </div>

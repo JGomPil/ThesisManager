@@ -96,6 +96,7 @@ app.can_manage_plan(work uuid)
 app.can_see_private_notes(work uuid)  -- incluye la regla 3 de §4
 app.accessible_work_ids()         -- SETOF uuid: trabajos propios + todos si es ADMIN
 app.puede_ver_el_acceso(target uuid)  -- (0038) uno mismo, sus alumnos activos, o lo que administre
+app.enforce_grade_solo_al_alumno()     -- (0040) disparador: la nota no cabe en una fila de supervision
 ```
 
 Se definen en el esquema `app`, con `search_path` fijado explícitamente
@@ -122,6 +123,8 @@ Catálogos (`work_types`…) | cualquier autenticado de la organización | **sol
 `work_type_statuses` (0021) | cualquier autenticado | **`ADMIN`/`OWNER`** de la organización del tipo de trabajo, o de cualquiera si el tipo es global (`app.can_manage_work_type`) |
 `profile_access` (0038) | `app.puede_ver_el_acceso(user_id)`: uno mismo, los **alumnos activos** de los trabajos que uno dirige, y lo que administre un admin | **nadie**: no hay política de escritura. La marca la pone `public.registrar_acceso()`, sin parámetros |
 `work_history` (0039) | `app.is_admin_of_work(work_id)`: solo la administración del grupo | **nadie**: la escribe un disparador `security definer`, que es lo que le permite escribir en una tabla sin política de `insert` |
+`work_members.grade` (0040) | lo que deja `wm_select`: quien participa en el trabajo | `wm_write`, **sin nada nuevo**: quien administra el trabajo o tiene `can_manage_members`, de modo que un estudiante no se puede poner nota. Un *trigger* impide además que la nota caiga en una fila que no es de estudiante |
+`academic_works.closure_reason` (0040) | quien ve el trabajo | quien lo edita; el estudiante **no**, porque la lista blanca de `app.enforce_work_update_scope` (0030) deja fuera toda columna que no nombra |
 `keepalive` | **`anon` y `authenticated`: `USING (true)`** | nadie |
 
 La restricción del UPDATE de tareas por parte del estudiante (solo `status`) se implementa con un
@@ -1503,6 +1506,40 @@ visto bueno del comité de ética de la investigación de la UVa, y no antes. Co
 «el TFG dirigido por X en 2027» identifica a una persona aunque no lleve su nombre: por eso la
 consulta §7.2 de `docs/EXPORTACION.md` ya sale sin títulos y sin nombres, y por eso no se ha añadido
 ni un solo dato que solo sirva para el estudio.
+
+### 5.2.novitricies · Dos columnas nuevas que nacen protegidas (y una que necesitó disparador)
+
+La `0040` añade la calificación y el motivo de cierre, y es el primer cambio del proyecto que **no
+escribe ni una política**. Vale la pena dejar escrito por qué, porque la conclusión no es «no hacía
+falta pensarlo»: es que el trabajo ya estaba hecho y lo único nuevo era comprobarlo.
+
+1. **El desenlace del trabajo no necesitó nada.** `closure_reason` y `closure_note` viven en
+   `academic_works`, y ahí manda la lista blanca de `app.enforce_work_update_scope` (§5.2.tricies,
+   punto 2): enumera las cinco columnas que un estudiante puede tocar y compara **todo lo demás**
+   con `to_jsonb(new) - array[...]`. Una columna nueva nace fuera de la lista sin que nadie tenga
+   que acordarse de añadirla. Eso es exactamente lo que prometía aquella decisión, y esta migración
+   es la primera vez que se cobra la promesa. Por eso la prueba `[236]` la fija: una promesa sin
+   prueba dura hasta la siguiente migración, y la autocomprobación de la `0040` falla si alguien
+   mete `closure_reason` en esa lista.
+2. **La calificación tampoco necesitó política.** Va en `work_members`, y `wm_write` solo deja
+   escribir a quien administra el trabajo o tiene `can_manage_members`: **un estudiante no puede
+   tocar ninguna fila de esa tabla**, así que no se puede poner nota (`[233]`). La nota se guarda en
+   la fila de la persona y no en la cabecera del trabajo porque un trabajo puede tener dos
+   estudiantes, y una sola nota en el trabajo sería falsa para uno de los dos.
+3. **Lo que sí necesitó código es la regla que RLS no sabe expresar.** La clave ajena a `work_roles`
+   admite cualquier función, de modo que se le podía poner un 9,5 al codirector sin que nada
+   fallara, y lo que se vería después es una media de curso que mezcla a quien hace el trabajo con
+   quien lo dirige. La regla cruza dos tablas y un `CHECK` de tabla no puede consultar otra, así que
+   es un disparador — y vigila **las dos puertas**: el alta y la edición. La segunda es la que se
+   olvida y la más probable: la fila ya tiene nota y alguien le cambia la función. `[234]` prueba
+   las dos, y la autocomprobación de la migración **ejecuta** el caso en vez de mirar si el
+   disparador existe, porque un disparador presente no demuestra que haga lo que dice su nombre.
+
+Y una decisión que no es de permisos: **`closure_note` la lee también el estudiante**, como el resto
+de la ficha. No se ha hecho una tabla aparte para esto —la asimetría de la `0038` existía porque el
+dato era de la persona observada, no un juicio sobre su trabajo—, de modo que lo que no se le pueda
+decir a la cara va en `meeting_private_notes` (§5.2.sexdecies) y el formulario lo avisa con esas
+palabras antes de que alguien escriba nada.
 
 ## 6. Autenticación y alta de usuarios
 

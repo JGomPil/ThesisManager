@@ -148,12 +148,24 @@ Campos: `id`, `organization_id`, `research_group_id`, **`work_type_id`** ▸ `wo
 `status_id` ▸ `work_statuses`, `program_id` (NULL), `academic_year_id`, `research_line_id` (NULL),
 `title`, `description`, `objectives`, `hypothesis`, `methodology`, `keywords text[]`, `notes`,
 `start_date`, `expected_end_date`, `actual_end_date`, `defense_date` (NULL),
-`progress_override smallint` (NULL, 0–100), `is_archived`, `created_by`, `created_at`,
-`updated_at`, `deleted_at`.
+`progress_override smallint` (NULL, 0–100), `closure_reason` (NULL), `closure_note` (NULL),
+`is_archived`, `created_by`, `created_at`, `updated_at`, `deleted_at`.
 
 Sin columnas `student_id` ni `supervisor_id`: **toda** participación se expresa en `work_members`.
 Esto es lo que permite trabajos con varios estudiantes, varios codirectores y relevos de dirección
 sin alterar el esquema.
+
+`closure_reason` y `closure_note` (`0040`) dicen **por qué** acabó. Hasta esa migración un
+trabajo acababa en `FINALIZADO` o en `CANCELADO` y el motivo no constaba en ninguna parte:
+«cancelado» tapa en la misma palabra un abandono, un cambio de tema, un cambio de dirección y una
+baja en la titulación, y solo una de esas cuatro cosas se puede prevenir. Es una **lista cerrada**
+de ocho valores en un `CHECK` —`DEFENDIDO`, `ENTREGADO`, `NO_PRESENTADO`, `ABANDONO`,
+`CAMBIO_DE_TEMA`, `CAMBIO_DE_DIRECCION`, `BAJA_ACADEMICA`, `OTRO`— y no un texto libre, porque el
+dato existe para poder agruparlo y «abandono», «Abandonó» y «lo dejó» no se agrupan. No hacen falta
+reglas nuevas para protegerlas: la lista blanca de `app.enforce_work_update_scope` (`0030`) dice lo
+que puede tocar un estudiante y **toda columna nueva nace fuera de ella** sin que nadie tenga que
+acordarse. La nota en texto **la lee también el estudiante**, como el resto de la ficha; lo que no
+se le pueda decir a la cara va en `meeting_private_notes`.
 
 `progress_override` existe para separar explícitamente **progreso académico real** (juicio del
 supervisor) de **porcentaje de tareas completadas** (cálculo mecánico). La interfaz muestra ambos
@@ -171,6 +183,8 @@ y nunca presenta el segundo como si fuera el primero.
 | `permissions` | `jsonb` de excepciones puntuales sobre los *flags* del rol |
 | `start_date`, `end_date` | Historial: permite relevos de dirección sin perder trazabilidad |
 | `status` | `ACTIVE` / `INACTIVE` (`CHECK`) |
+| `grade` | `numeric(4,2)`, 0–10 (`0040`). La nota es **de la persona**: un trabajo con dos estudiantes tiene dos |
+| `grade_distinction` | `MATRICULA_HONOR` o `CUM_LAUDE` (`CHECK`). Admite ir sin nota: a veces se sabe antes la mención que el número del acta |
 
 Restricciones:
 
@@ -178,6 +192,17 @@ Restricciones:
   mismo trabajo (p. ej. codirector y colaborador), pero no la misma dos veces.
 - Índice único parcial: un solo `is_primary = true` por `(work_id, work_role_id)`.
 - `CHECK (end_date IS NULL OR end_date >= start_date)`.
+- `CHECK` de rango en `grade` (0–10) y de valores en `grade_distinction`.
+- *Trigger* `work_members_grade_solo_al_alumno` (`0040`): una fila **sin función de estudiante no
+  admite calificación**, ni al darla de alta ni al editarla. Tiene que ser disparador porque la
+  regla cruza `work_roles` y un `CHECK` de tabla no puede consultar otra tabla. Vigila también la
+  edición, que es el caso que se olvida: la fila ya tenía nota y alguien le cambia la función a una
+  de supervisión, con lo que la nota quedaría colgada de un director y la media de un curso
+  mezclaría a quien hace el trabajo con quien lo dirige.
+
+Quién califica: lo decide `wm_write`, sin nada nuevo. Solo escribe en esta tabla quien administra
+el trabajo o tiene `can_manage_members`, de modo que **un estudiante no se puede poner nota** —no
+puede tocar ninguna fila—.
 
 **Resolución de permisos cuando hay varias funciones en el mismo trabajo**: se aplica la **unión**
 de capacidades de las filas con `status = 'ACTIVE'`, con `permissions` como última palabra

@@ -14,7 +14,7 @@ type MemberInsert = Database['public']['Tables']['work_members']['Insert']
 // devuelve a la persona equivocada. `scripts/check-embeds.sh` lo vigila.
 const WORK_SELECT = `
   *,
-  work_type:work_types!academic_works_work_type_id_fkey(id,code,name,short_name,color,icon,requires_defense,requires_deposit,requires_program,allows_multiple_students,max_supervisors,default_duration_months),
+  work_type:work_types!academic_works_work_type_id_fkey(id,code,name,short_name,color,icon,academic_level,requires_defense,requires_deposit,requires_program,allows_multiple_students,max_supervisors,default_duration_months),
   status:work_statuses(id,code,name,color,display_order,is_terminal),
   program:programs(id,code,name),
   academic_year:academic_years(id,code),
@@ -39,6 +39,8 @@ export type WorkMemberWithRole = Pick<WorkMemberRow, 'id' | 'user_id' | 'is_prim
 export type WorkWithRelations = AcademicWorkRow & {
   work_type: {
     id: string; code: string; name: string; short_name: string; color: string; icon: string | null
+    /** GRADO, MASTER o DOCTORADO: decide qué mención de calificación se ofrece (0040). */
+    academic_level: string | null
     requires_defense: boolean; requires_deposit: boolean; requires_program: boolean
     allows_multiple_students: boolean; max_supervisors: number | null
     default_duration_months: number | null
@@ -285,6 +287,83 @@ export const worksRepo = {
   removeMember: async (memberId: string): Promise<void> => {
     const { error } = await supabase.from('work_members').delete().eq('id', memberId)
     if (error) throw error
+  },
+
+  /**
+   * Las calificaciones de un trabajo (migración 0040), en consulta aparte.
+   *
+   * POR QUÉ APARTE Y NO EN `WORK_SELECT`, que es donde "tocaría". Las
+   * migraciones de este proyecto **se pegan a mano** en el panel de Supabase, y
+   * entre que el despliegue sube y alguien las pega pasa un rato. Si estas dos
+   * columnas fueran dentro del `select` compartido, PostgREST respondería
+   * `42703` —«no existe la columna»— y con ella se caería **la consulta
+   * entera**: no la calificación, sino el listado de trabajos y la ficha de
+   * cualquier trabajo. Un dato nuevo no puede tirar lo que ya funcionaba
+   * (mismo criterio que `templates.repo` y que `people.repo` con la `0038`).
+   *
+   * Devuelve `null` —no `{}`— cuando la migración todavía no está: con un
+   * objeto vacío la ficha pintaría «sin calificar» a todo el mundo, que es
+   * afirmar algo falso; con `null` sencillamente no enseña nada.
+   *
+   * Va solo en la ficha y no en los listados a propósito: una nota no es un
+   * dato de navegación, y en una lista de treinta trabajos sobra.
+   */
+  grades: async (workId: string): Promise<Record<string, {
+    grade: number | null
+    grade_distinction: WorkMemberRow['grade_distinction']
+  }> | null> => {
+    const { data, error } = await supabase
+      .from('work_members')
+      .select('id,grade,grade_distinction')
+      .eq('work_id', workId)
+    if (error) {
+      // `42703` es «no existe la columna»; `PGRST204`, la misma falta vista
+      // desde la caché de esquema de PostgREST. Cualquier otro error sí es un
+      // error de verdad y sube.
+      if (error.code === '42703' || error.code === 'PGRST204') return null
+      throw error
+    }
+    const porMiembro: Record<string, {
+      grade: number | null
+      grade_distinction: WorkMemberRow['grade_distinction']
+    }> = {}
+    for (const fila of data ?? []) {
+      porMiembro[fila.id] = { grade: fila.grade, grade_distinction: fila.grade_distinction }
+    }
+    return porMiembro
+  },
+
+  /**
+   * La calificación de una persona en un trabajo (migración 0040).
+   *
+   * SE PIDE LA FILA DE VUELTA, y no es por gusto: `wm_write` solo deja escribir
+   * a quien administra el trabajo o tiene `can_manage_members`, y un UPDATE que
+   * la política filtra **no da error** —devuelve cero filas—. Sin esto, a quien
+   * no puede calificar le saldría «Calificación guardada» y la nota no estaría
+   * (SECURITY.md §5.2.quatervicies).
+   *
+   * Las dos reglas de contenido las impone la base: el rango 0–10 y que la fila
+   * sea de un estudiante. Aquí no se repiten; si fallan, llegan como error y la
+   * pantalla lo enseña.
+   */
+  setGrade: async (
+    memberId: string,
+    grade: number | null,
+    distinction: WorkMemberRow['grade_distinction'],
+  ): Promise<void> => {
+    const { data, error } = await supabase
+      .from('work_members')
+      .update({ grade, grade_distinction: distinction })
+      .eq('id', memberId)
+      .select('id')
+      .maybeSingle()
+    if (error) throw error
+    if (data === null) {
+      throw new Error(
+        'No se ha podido guardar la calificación: tu cuenta no gestiona los participantes de este '
+          + 'trabajo, o esa persona ya no participa en él.',
+      )
+    }
   },
 
   setMemberStatus: async (memberId: string, status: 'ACTIVE' | 'INACTIVE'): Promise<void> => {

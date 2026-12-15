@@ -235,7 +235,74 @@ where h.field = 'status'
 order by "Trabajo", "Desde";
 ```
 
-## 8. Volcar a CSV desde `psql`
+## 8. Cómo acabaron y con qué nota (`0040`)
+
+La calificación vive en `work_members` y no en el trabajo, porque es de la persona: un trabajo con
+dos estudiantes tiene dos notas. El motivo de cierre sí es del trabajo, y es una lista cerrada de
+ocho valores para que se pueda agrupar: `DEFENDIDO`, `ENTREGADO`, `NO_PRESENTADO`, `ABANDONO`,
+`CAMBIO_DE_TEMA`, `CAMBIO_DE_DIRECCION`, `BAJA_ACADEMICA` y `OTRO`.
+
+> Lo mismo que en §7, y aquí con más motivo: una nota es un dato personal de los que no se discuten.
+> Dentro de la plataforma la ven quienes participan en el trabajo; **fuera de ella, solo agregada**.
+> La 8.1 lleva nombres porque es para un acta o una comisión; la 8.2 no lleva ninguno porque es la
+> que se mira para contar.
+
+**8.1. Las notas de un curso, con nombre (uso interno: actas, comisión)**
+
+```sql
+select
+  ay.code                     as "Curso",
+  wt.short_name               as "Tipo",
+  w.title                     as "Título",
+  p.full_name                 as "Estudiante",
+  wm.grade                    as "Nota",
+  case wm.grade_distinction
+    when 'MATRICULA_HONOR' then 'Matrícula de honor'
+    when 'CUM_LAUDE'       then 'Cum laude'
+  end                         as "Mención",
+  ws.name                     as "Estado",
+  w.closure_reason            as "Desenlace",
+  w.defense_date              as "Defensa"
+from work_members wm
+join work_roles     r  on r.id  = wm.work_role_id and r.is_student
+join academic_works w  on w.id  = wm.work_id
+join profiles       p  on p.id  = wm.user_id
+join work_types     wt on wt.id = w.work_type_id
+left join work_statuses  ws on ws.id = w.status_id
+left join academic_years ay on ay.id = w.academic_year_id
+where w.deleted_at is null
+order by ay.code desc, wt.short_name, wm.grade desc nulls last;
+```
+
+**8.2. Desenlace y nota media por tipo y curso (agregada, sin nombres)**
+
+Las dos cifras juntas, que es como hay que leerlas: una nota media alta sobre los que llegan al
+final no dice nada si por el camino se cayó la mitad. `count(*) filter (where ...)` cuenta sin
+repetir la consulta, y los trabajos sin desenlace escrito salen aparte en vez de desaparecer.
+
+```sql
+select
+  ay.code       as "Curso",
+  wt.short_name as "Tipo",
+  count(distinct w.id)                                               as "Trabajos",
+  count(distinct w.id) filter (where w.closure_reason = 'DEFENDIDO')  as "Defendidos",
+  count(distinct w.id) filter (where w.closure_reason in ('ABANDONO', 'BAJA_ACADEMICA')) as "Abandonos",
+  count(distinct w.id) filter (where w.closure_reason in ('CAMBIO_DE_TEMA', 'CAMBIO_DE_DIRECCION')) as "Cambios",
+  count(distinct w.id) filter (where w.closure_reason is null and ws.is_terminal) as "Cerrados sin motivo",
+  round(avg(wm.grade), 2)                                            as "Nota media",
+  count(wm.grade)                                                    as "Notas registradas"
+from academic_works w
+join work_types wt on wt.id = w.work_type_id
+left join work_statuses  ws on ws.id = w.status_id
+left join academic_years ay on ay.id = w.academic_year_id
+left join work_members wm on wm.work_id = w.id
+  and wm.work_role_id in (select id from work_roles where is_student)
+where w.deleted_at is null
+group by ay.code, wt.short_name
+order by ay.code desc, wt.short_name;
+```
+
+## 9. Volcar a CSV desde `psql`
 
 El SQL Editor de Supabase descarga el resultado en CSV con un botón, y para una consulta suelta
 es lo más rápido. Para automatizarlo:
