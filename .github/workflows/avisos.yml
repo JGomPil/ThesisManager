@@ -32,13 +32,44 @@ name: Avisos al movil y al ordenador
 
 on:
   schedule:
-    # Cada media hora, en minutos raros: GitHub acumula retrasos en el minuto
-    # en punto, donde se concentran todos los cron del mundo.
-    - cron: '7,37 * * * *'
-  workflow_dispatch:
+    # UNA VEZ POR HORA, Y NO ES LO QUE MARCA LA LATENCIA. Antes pedia una cada
+    # media hora creyendo que eso era lo que tardaba un aviso. Medido entre el
+    # 19 y el 28 de diciembre de 2026: de las 48 que pedia al dia, GitHub
+    # ejecutaba 4,2 -una cada cinco horas, con huecos de tres a siete-. No se
+    # arregla afinando el `cron`: GitHub descarta los disparos programados
+    # cuando hay cola, y cuanto mas frecuente es el `cron`, mayor proporcion
+    # descarta. El `keepalive.yml` de aqui al lado pide tres al dia y recibe
+    # tres.
+    #
+    # Asi que el `cron` ya no sirve para repartir, sino para ENCADENAR: cada
+    # ejecucion dura casi seis horas repartiendo cada minuto (ver el `env` de
+    # mas abajo y la cabecera de `scripts/enviar-avisos.mjs`), y lo unico que
+    # hace falta es que haya siempre una esperando turno para cuando acabe la
+    # anterior. Pidiendola cada hora, aunque GitHub descarte la mayoria, casi
+    # siempre hay una en la cola.
+    #
+    # Minuto 7 y no en punto: en el minuto en punto se concentran todos los
+    # cron del mundo y ahi es donde GitHub acumula los retrasos.
+    - cron: '7 * * * *'
 
-# Una pasada a la vez. Dos carteros simultaneos mandarian el mismo aviso dos
-# veces: el primero no ha marcado todavia lo que el segundo ya ha leido.
+  # A MANO, CON LA DURACION A ELEGIR, Y HACE FALTA UN BOTON ASI. Una ejecucion
+  # programada puede tardar horas en arrancar, asi que despues de cambiar algo
+  # -o el dia que la cadena se rompa- no hay otra forma de poner el reparto en
+  # marcha ahora mismo. `0` es una sola pasada, que es lo que se quiere para
+  # comprobar que funciona; `345` arranca una tanda completa como las del
+  # horario.
+  workflow_dispatch:
+    inputs:
+      minutos:
+        description: 'Minutos repartiendo (0 = una sola pasada)'
+        required: false
+        default: '0'
+
+# UNA SOLA A LA VEZ, Y AHORA ADEMAS ES LO QUE ENCADENA. Dos carteros
+# simultaneos mandarian el mismo aviso dos veces: el primero no ha marcado
+# todavia lo que el segundo ya ha leido. Con `cancel-in-progress: false` la
+# siguiente no se descarta, se queda en la cola y arranca en cuanto termina la
+# que esta corriendo, que es justo lo que mantiene el reparto sin huecos.
 concurrency:
   group: avisos
   cancel-in-progress: false
@@ -50,7 +81,11 @@ jobs:
   repartir:
     name: Repartir los avisos pendientes
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Cinco horas y cincuenta: el limite de un trabajo de Actions son seis, y
+    # el script para solo por su cuenta cinco minutos antes para que le de
+    # tiempo a escribir el resumen. Si lo cortara el `timeout`, el paso saldria
+    # en rojo y sin una sola cifra.
+    timeout-minutes: 350
 
     steps:
       - uses: actions/checkout@v4
@@ -97,6 +132,20 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          # CUANTO SE QUEDA REPARTIENDO Y CADA CUANTO MIRA. `AVISOS_PAUSA` es,
+          # en la practica, lo que tarda un comentario en sonar en el movil:
+          # antes eran horas y ahora es un minuto.
+          #
+          # A MANO MANDA LO QUE SE HAYA PEDIDO EN EL BOTON, y por omision una
+          # sola pasada: quien lanza esto para comprobar algo no quiere dejar
+          # una ejecucion abierta seis horas bloqueando la cola del
+          # `concurrency`. Del horario siempre sale la tanda completa.
+          AVISOS_MINUTOS: ${{ github.event_name == 'schedule' && '345' || inputs.minutos }}
+          AVISOS_PAUSA: '60'
+          # Las fechas se miran una de cada quince pasadas: `encolar_avisos`
+          # recorre tareas e hitos y es la parte cara, y un recordatorio de algo
+          # que vence dentro de tres dias no mejora por calcularse cada minuto.
+          AVISOS_ENCOLAR_CADA: '15'
         # El script no imprime ni un titulo ni un endpoint: este repositorio es
         # publico y con el los registros de Actions. Todo lo que sale son
         # numeros y codigos HTTP.
