@@ -117,6 +117,34 @@ export function AvisosCard() {
     onError: (e) => toast.push('error', errorMessage(e)),
   })
 
+  /**
+   * Y EL OTRO BOTON, EL QUE SI SALE DE AQUI.
+   *
+   * El de arriba contesta «este aparato sabe ensenar avisos». Este contesta
+   * «la cadena entera funciona», que es otra pregunta y es la que importaba el
+   * 23 de diciembre: aquel dia el aparato sabia ensenarlos Y el mensaje estaba
+   * en la campana, y aun asi no sono nada. Ver la cabecera de la 0043.
+   *
+   * No tarda nada en volver -solo mete la fila- y el aviso llega un minuto
+   * despues, cuando pasa el cartero, asi que el texto tiene que decirlo: un
+   * boton que parece no haber hecho nada se pulsa otra vez.
+   */
+  const probarDeVerdad = useMutation({
+    mutationFn: () => pushRepo.avisoDePruebaDeVerdad(),
+    onSuccess: (creado) => {
+      refresca()
+      void qc.invalidateQueries({ queryKey: qk.notifications.unread })
+      void qc.invalidateQueries({ queryKey: qk.notifications.list })
+      toast.push(
+        'success',
+        creado
+          ? 'Pedido. Deberia sonarte en este aparato dentro de un minuto.'
+          : 'Ya habia uno pedido en este mismo minuto; espera a que llegue.',
+      )
+    },
+    onError: (e) => toast.push('error', errorMessage(e)),
+  })
+
   const guardar = useMutation({
     mutationFn: (v: { on_dates: boolean; on_comments: boolean; days_before: number }) =>
       pushRepo.guardarPrefs(userId!, v),
@@ -203,6 +231,10 @@ export function AvisosCard() {
           ) : estado.accion === 'apagar' ? (
             <>
               <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" loading={probarDeVerdad.isPending}
+                  onClick={() => probarDeVerdad.mutate()}>
+                  Mandarme un aviso de verdad
+                </Button>
                 <Button size="sm" variant="outline" loading={probar.isPending}
                   onClick={() => probar.mutate()}>
                   Probar aquí mismo
@@ -212,12 +244,25 @@ export function AvisosCard() {
                   Dejar de avisarme aquí
                 </Button>
               </div>
+              {/*
+                LAS DOS PRUEBAS CONTESTAN PREGUNTAS DISTINTAS y por eso están
+                las dos. Decirlo aquí es la mitad del valor que tienen: dos
+                botones que parecen lo mismo y dan resultados distintos
+                desconciertan más de lo que ayudan.
+              */}
               <p className="mt-2 text-xs text-muted-foreground">
-                La prueba no sale de este aparato: la lanza la propia aplicación. Sirve para saber
-                si el navegador y el sistema te enseñan los avisos. Si la prueba se ve y los avisos
-                de verdad no llegan, el problema está en el camino; si no se ve ni la prueba, mira
-                los permisos del sistema —en macOS, Chrome y Safari necesitan además permiso en
-                Ajustes del sistema— y el «No molestar».
+                <strong className="font-medium text-foreground">El aviso de verdad</strong> recorre
+                el camino entero: se guarda en el servidor y te lo trae el reparto, como cualquier
+                otro aviso. Tarda cosa de un minuto y, si llega, funciona todo. Llega a tus
+                aparatos y a ningún otro.
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                <strong className="font-medium text-foreground">Probar aquí mismo</strong> no sale
+                de este aparato: lo lanza la propia aplicación, sin red, y es inmediato. Solo dice
+                si el navegador y el sistema te enseñan los avisos. Si se ve esta y no llega el de
+                verdad, el fallo está en el camino; si no se ve ni esta, mira los permisos del
+                sistema —en macOS, Chrome y Safari necesitan además permiso en Ajustes del
+                sistema— y el «No molestar».
               </p>
             </>
           ) : null}

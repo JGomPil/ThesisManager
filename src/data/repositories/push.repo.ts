@@ -176,6 +176,42 @@ export const pushRepo = {
     })
   },
 
+  /**
+   * Un aviso de prueba QUE SI SALE DE AQUI, y es lo contrario del de arriba.
+   *
+   * `avisoDePrueba` no sale del aparato: lo lanza el propio navegador, y
+   * contesta «este aparato sabe ensenar avisos». Este mete un aviso de verdad
+   * en el buzon (migracion 0043) y lo deja para que lo recoja el cartero por el
+   * camino de siempre, asi que contesta otra cosa: si suena, funciona TODO -la
+   * fila, el token del cartero, la clave VAPID, la suscripcion de este aparato
+   * y el service worker-. Si no suena pero aparece en la campana, el fallo esta
+   * en medio, que es lo que antes no se podia acotar.
+   *
+   * NO LLEVA DESTINATARIO NI TEXTO, y no es que no se pasen: es que la funcion
+   * no los acepta. Los calcula dentro con `app.uid()`, de modo que el unico
+   * buzon al que sabe escribir es el de quien llama. Ver la cabecera de la
+   * 0043: es lo que permite que exista sin abrir `notifications` a INSERT.
+   *
+   * Devuelve `false` si ya habia uno de este minuto -la `dedupe_key` lleva el
+   * minuto dentro-, para poder decirlo en vez de fingir que se ha hecho algo.
+   */
+  avisoDePruebaDeVerdad: async (): Promise<boolean> => {
+    const { data, error } = await supabase.rpc('aviso_de_prueba')
+    if (error) {
+      // El fallo del primer dia es que la migracion no este pegada todavia, y
+      // «Could not find the function public.aviso_de_prueba» no se lo explica a
+      // nadie. PGRST202 es exactamente eso: PostgREST no conoce la funcion.
+      if (error.code === 'PGRST202') {
+        throw new Error(
+          'Falta pegar la migracion 0043 en el editor SQL de Supabase. Hasta entonces el '
+          + 'servidor no sabe mandar avisos de prueba.',
+        )
+      }
+      throw error
+    }
+    return (data ?? 0) > 0
+  },
+
   misDispositivos: async (): Promise<PushSubscriptionRow[]> => {
     const { data, error } = await supabase
       .from('push_subscriptions').select('*').order('created_at')

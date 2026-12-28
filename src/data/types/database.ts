@@ -907,6 +907,23 @@ export type Database = {
           recomendaria: number | null
         }[]
       }
+
+      /**
+       * El aviso de prueba que recorre la cadena entera (migracion 0043).
+       *
+       * `Record<string, never>` NO ES PEREZA: la funcion no acepta argumentos y
+       * ahi esta toda su seguridad. El destinatario se calcula dentro con
+       * `app.uid()`, asi que no hay nada que falsificar en la llamada, y por eso
+       * puede existir sin abrir `notifications` a INSERT. Si algun dia aparece
+       * aqui un `p_user_id`, es que alguien ha convertido un boton de
+       * diagnostico en un generador de avisos para el buzon de otro.
+       *
+       * Devuelve cuantos ha creado: 0 si ya habia uno de este mismo minuto.
+       */
+      aviso_de_prueba: {
+        Args: Record<string, never>
+        Returns: number
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

@@ -769,6 +769,50 @@ with comprobaciones as (
               else 'cifras agregadas, solo ADMIN/OWNER' end
 
   union all
+  -- 5.tervicies La 0043: el aviso de prueba que recorre la cadena entera. Lo
+  --             que se vigila NO es que exista, sino que siga SIN ARGUMENTOS:
+  --             ahi esta toda su seguridad. El destinatario se calcula dentro
+  --             con `app.uid()`, asi que no hay nada que falsificar en la
+  --             llamada; el dia que alguien le anada un `p_user_id` para
+  --             «mandarle una prueba a fulano», pasa de ser un boton de
+  --             diagnostico a ser un generador de avisos en el buzon de otro,
+  --             que es justo lo que `notifications` lleva prohibiendo desde la
+  --             0011. Y se comprueba tambien que el buzon siga sin politica de
+  --             INSERT, porque es la invariante que esta funcion roza.
+  select 33, 'migracion 0043: el aviso de prueba solo puede llegar a quien lo pide',
+         case when exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                            where n.nspname = 'app' and p.proname = 'aviso_de_prueba')
+                   and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                                    where n.nspname = 'app' and p.proname = 'aviso_de_prueba'
+                                      and p.pronargs > 0)
+                   and coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                                   join pg_namespace n on n.oid = p.pronamespace
+                                  where n.nspname = 'app'
+                                    and p.proname = 'aviso_de_prueba'), '') like '%app.uid()%'
+                   and not exists (select 1 from pg_policies
+                                    where tablename = 'notifications' and cmd = 'INSERT')
+                   and not has_function_privilege('anon', 'public.aviso_de_prueba()', 'execute')
+              then 'OK' else 'FALLO' end,
+         case when not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                                where n.nspname = 'app' and p.proname = 'aviso_de_prueba')
+                then 'falta la 0043'
+              when exists (select 1 from pg_policies
+                            where tablename = 'notifications' and cmd = 'INSERT')
+                then 'EL BUZON TIENE POLITICA DE INSERT: se podrian escribir avisos en el de otro'
+              when exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                            where n.nspname = 'app' and p.proname = 'aviso_de_prueba'
+                              and p.pronargs > 0)
+                then 'LA PRUEBA ACEPTA ARGUMENTOS: el destinatario ha dejado de ser fijo'
+              when coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+                               join pg_namespace n on n.oid = p.pronamespace
+                              where n.nspname = 'app'
+                                and p.proname = 'aviso_de_prueba'), '') not like '%app.uid()%'
+                then 'YA NO MIRA A app.uid(): podria escribir en el buzon de otro'
+              when has_function_privilege('anon', 'public.aviso_de_prueba()', 'execute')
+                then 'ABIERTA A anon'
+              else 'sin argumentos, al buzon de quien la llama' end
+
+  union all
   -- 6. Y que ningun rol tenga capacidades que no deba: el estudiante, ninguna.
   --    SIGUE SIENDO VERDAD despues de la 0030: lo que esa migracion concede no
   --    pasa por los flags del catalogo de roles, sino por ser EL ALUMNO DE ESE
