@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, Settings, Trash2 } from 'lucide-react'
+import { Bell, CheckCheck, Settings, TriangleAlert, Trash2 } from 'lucide-react'
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { qk } from '@/lib/query-keys'
 import { errorMessage } from '@/lib/supabase'
 import { notificationsRepo } from '@/data/repositories/notifications.repo'
 import { useToast } from '@/components/ui/toast'
-import { invitaAEncender } from '@/domain/avisos/estado-del-dispositivo'
+import { avisaDeQueNoLlegan, invitaAEncender } from '@/domain/avisos/estado-del-dispositivo'
 import { useEstadoDeAvisos } from '@/features/notifications/use-estado-de-avisos'
 
 /**
@@ -94,6 +94,10 @@ export function NotificationsMenu() {
   // sus pruebas: «que me avise también aquí» es una invitación, y donde no hay
   // nada que encender el enlace se presenta como lo que es, los ajustes.
   const invita = invitaAEncender(estado)
+  // Y el caso que no se nota: el aparato se cree encendido y el servidor no lo
+  // tiene, asi que no llega nada y nada lo delata. Se dice aqui porque la
+  // campana es donde se mira cuando uno sospecha que no le avisan.
+  const roto = avisaDeQueNoLlegan(estado)
 
   return (
     <div className="relative" ref={ref}>
@@ -114,8 +118,36 @@ export function NotificationsMenu() {
       </Button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-1 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border bg-popover shadow-lg">
-          <div className="flex items-center justify-between border-b px-3 py-2">
+        /*
+          EN EL MOVIL NO ES UN DESPLEGABLE, ES UNA LAMINA ANCLADA A LA VENTANA.
+          Antes era siempre `absolute right-0` colgando de la campana, con la
+          altura de la lista fijada en `22rem`. Las dos cosas se salian de la
+          pantalla de un telefono y el panel se veia a la mitad:
+
+            · DE LADO. `right-0` alinea el panel con el borde derecho de la
+              CAMPANA, y a su derecha todavia hay dos botones (tema y salir),
+              unos 100 px. En una pantalla de 390 px, un panel de 366 px que
+              empieza 100 px antes del borde se sale 76 px por la izquierda, y
+              ahi no hay nada que lo recupere: `max-w` limitaba el ancho, no
+              la posicion.
+            · DE ALTO. `max-h-[22rem]` son 352 px de lista mas cabecera y pie:
+              unos 434 px que empiezan en el 56. En vertical cabe, pero en
+              horizontal, o con el teclado abierto, o en una ventana corta, el
+              pie y las ultimas notificaciones quedaban por debajo del borde,
+              y un `absolute` dentro de una cabecera `sticky` no alarga la
+              pagina: lo que sobra no se alcanza de ninguna manera.
+
+          Asi que por debajo de `sm` se fija a la ventana (`inset-x-3`, mismo
+          margen a los dos lados) y la altura maxima se mide en `dvh`, que es
+          la ventana de verdad del movil, con la barra del navegador contada.
+          De `sm` en adelante vuelve a ser el desplegable de siempre.
+
+          `flex-col` con la lista en `min-h-0 flex-1`: cuando no cabe todo, lo
+          que se encoge y se desplaza es la lista, y la cabecera y el pie -que
+          es el atajo a los ajustes- se quedan siempre a la vista.
+        */
+        <div className="fixed inset-x-3 top-14 z-50 flex max-h-[calc(100dvh-4.5rem)] flex-col overflow-hidden rounded-lg border bg-popover shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-[22rem]">
+          <div className="flex shrink-0 items-center justify-between border-b px-3 py-2">
             <p className="text-sm font-medium">Notificaciones</p>
             {count > 0 && (
               <Button size="sm" variant="ghost" loading={markAll.isPending} onClick={() => markAll.mutate()}>
@@ -130,7 +162,7 @@ export function NotificationsMenu() {
             perfil. Los ajustes viven en el perfil porque no los decide la
             direccion, los decide cada uno para si.
           */}
-          <div className="max-h-[22rem] overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto sm:max-h-[22rem]">
             {list.isLoading ? (
               <div className="p-4"><Spinner /></div>
             ) : rows.length === 0 ? (
@@ -194,12 +226,21 @@ export function NotificationsMenu() {
           <Link
             to="/perfil#avisos"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-2 border-t px-3 py-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className={cn(
+              'flex shrink-0 items-center gap-2 border-t px-3 py-2.5 text-xs hover:bg-accent',
+              roto
+                ? 'font-medium text-destructive hover:text-destructive'
+                : 'text-muted-foreground hover:text-accent-foreground',
+            )}
           >
-            <Settings className="size-3.5 shrink-0" aria-hidden />
-            {invita
-              ? 'Que me avise también en el móvil y el ordenador'
-              : 'Ajustes de avisos y dispositivos'}
+            {roto
+              ? <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
+              : <Settings className="size-3.5 shrink-0" aria-hidden />}
+            {roto
+              ? 'Este aparato no está recibiendo avisos: arréglalo aquí'
+              : invita
+                ? 'Que me avise también en el móvil y el ordenador'
+                : 'Ajustes de avisos y dispositivos'}
           </Link>
         </div>
       )}

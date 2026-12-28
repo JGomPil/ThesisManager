@@ -90,6 +90,39 @@ export const pushRepo = {
   },
 
   /**
+   * Volver a dar de alta la suscripcion QUE YA TIENE ESTE NAVEGADOR.
+   *
+   * NO ES `suscribir` OTRA VEZ, y la diferencia importa: aqui no se pide
+   * permiso ni se crea una suscripcion nueva, se coge la que el navegador ya
+   * tiene y se vuelve a escribir la fila que al servidor le falta. Pedir
+   * permiso de nuevo seria un dialogo que no hace falta -ya esta dado-, y
+   * `subscribe()` otra vez con la misma clave devuelve la misma suscripcion,
+   * asi que lo unico que de verdad hay que reparar es la fila.
+   *
+   * CUANDO HACE FALTA: cuando el navegador tiene suscripcion y el servidor no
+   * tiene su `endpoint`. Pasa si el navegador la renovo por su cuenta, o si un
+   * envio devolvio 404/410 y el reparto borro la fila por muerta. Desde dentro
+   * del navegador los dos casos se ven igual que funcionar.
+   */
+  reparar: async (userId: string): Promise<void> => {
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = reg ? await reg.pushManager.getSubscription() : null
+    if (!sub) throw new Error('Este navegador no tiene ninguna suscripcion que reparar')
+
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        user_id: userId,
+        endpoint: sub.endpoint,
+        p256dh: bytesABase64(sub.getKey('p256dh')),
+        auth_key: bytesABase64(sub.getKey('auth')),
+        user_agent: navigator.userAgent.slice(0, 300),
+      },
+      { onConflict: 'endpoint' },
+    )
+    if (error) throw error
+  },
+
+  /**
    * Deja de avisar a ESTE aparato y a ninguno más.
    *
    * Se borra la fila ANTES de cancelar la suscripción del navegador. Al

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { qk } from '@/lib/query-keys'
 import { pushRepo } from '@/data/repositories/push.repo'
 import { estadoDeAvisos, type EstadoDeAvisos } from '@/domain/avisos/estado-del-dispositivo'
@@ -25,10 +25,26 @@ export function useEstadoDeAvisos(): {
   recarga: () => void
 } {
   const [vuelta, setVuelta] = React.useState(0)
+  const qc = useQueryClient()
 
   const endpoint = useQuery({
     queryKey: [...qk.notifications.dispositivos, 'actual', vuelta],
     queryFn: () => pushRepo.endpointActual(),
+  })
+
+  /**
+   * Y LO QUE DICE EL SERVIDOR, que no tiene por qué coincidir.
+   *
+   * Es la misma consulta que la lista de «Dispositivos avisados» de la
+   * tarjeta, con la misma clave: react-query la comparte, así que preguntarla
+   * aquí no añade ni una petición. Hace falta porque el único estado que no se
+   * nota —el aparato se cree encendido y el servidor no lo tiene— solo se ve
+   * comparando las dos listas, y hay que verlo también desde la campana, que
+   * es donde se mira cuando uno sospecha que no le avisan.
+   */
+  const dispositivos = useQuery({
+    queryKey: qk.notifications.dispositivos,
+    queryFn: () => pushRepo.misDispositivos(),
   })
 
   const esIOS =
@@ -40,10 +56,18 @@ export function useEstadoDeAvisos(): {
     window.matchMedia('(display-mode: standalone)').matches
     || ('standalone' in navigator && navigator.standalone === true)
 
+  // `undefined` mientras cualquiera de las dos respuestas no ha llegado: decir
+  // «el servidor no te tiene» antes de haber preguntado seria dar la alarma en
+  // cada carga de la pagina.
+  const registrado = endpoint.data == null || dispositivos.data === undefined
+    ? undefined
+    : dispositivos.data.some((d) => d.endpoint === endpoint.data)
+
   const estado = estadoDeAvisos({
     soporta: pushRepo.soporta(),
     permiso: pushRepo.permiso(),
     suscrito: endpoint.data !== null && endpoint.data !== undefined,
+    registrado,
     esIOS,
     instalada,
   })
@@ -51,7 +75,14 @@ export function useEstadoDeAvisos(): {
   return {
     estado,
     endpointActual: endpoint.data ?? null,
-    cargando: endpoint.isLoading,
-    recarga: () => setVuelta((v) => v + 1),
+    cargando: endpoint.isLoading || dispositivos.isLoading,
+    // Las DOS respuestas, no solo la del navegador: despues de encender,
+    // apagar o reparar, la lista del servidor tambien ha cambiado, y si solo
+    // se volviera a mirar el endpoint la pantalla seguiria comparandolo con
+    // la lista vieja y daria por desincronizado lo que se acaba de arreglar.
+    recarga: () => {
+      setVuelta((v) => v + 1)
+      void qc.invalidateQueries({ queryKey: qk.notifications.dispositivos })
+    },
   }
 }

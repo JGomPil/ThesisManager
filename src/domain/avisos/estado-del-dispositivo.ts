@@ -22,8 +22,24 @@ export type EntornoDeAvisos = {
   soporta: boolean
   /** Lo que ha respondido la persona a la pregunta del navegador. */
   permiso: 'default' | 'granted' | 'denied'
-  /** Hay suscripcion guardada para este aparato. */
+  /** Hay suscripcion guardada para este aparato, segun el NAVEGADOR. */
   suscrito: boolean
+  /**
+   * Y segun el SERVIDOR: el endpoint de este aparato esta en la lista de
+   * `push_subscriptions`. `undefined` mientras no se sabe todavia, que no es
+   * lo mismo que `false` y no debe dar la alarma.
+   *
+   * POR QUE HACEN FALTA LAS DOS. La suscripcion vive en dos sitios y se puede
+   * perder en uno sin que el otro se entere, y justo esa combinacion es
+   * invisible: el navegador dice que si, la pantalla dice «este dispositivo
+   * recibe avisos», y no llega nada nunca. Pasa de dos maneras, las dos
+   * normales: el navegador renueva la suscripcion por su cuenta -Chrome lo
+   * hace, y entonces el endpoint guardado deja de existir-, o un envio
+   * devuelve 404/410 y el reparto borra la fila por muerta (`suscripcion_muerta`)
+   * mientras el navegador conserva la suya. Sin comparar las dos listas no hay
+   * forma de notarlo desde dentro de la aplicacion.
+   */
+  registrado?: boolean
   /** iPhone o iPad (incluido el iPad que se hace pasar por Mac). */
   esIOS: boolean
   /** Abierta como aplicacion instalada, no como pestana del navegador. */
@@ -31,11 +47,13 @@ export type EntornoDeAvisos = {
 }
 
 export type EstadoDeAvisos = {
-  estado: 'instalar-primero' | 'no-soportado' | 'bloqueado' | 'apagado' | 'encendido'
+  estado:
+    | 'instalar-primero' | 'no-soportado' | 'bloqueado'
+    | 'apagado' | 'desincronizado' | 'encendido'
   titulo: string
   explicacion: string
   /** Que boton tiene sentido ofrecer, o `null` si ninguno sirve de nada. */
-  accion: 'encender' | 'apagar' | null
+  accion: 'encender' | 'reactivar' | 'apagar' | null
 }
 
 export function estadoDeAvisos(e: EntornoDeAvisos): EstadoDeAvisos {
@@ -76,6 +94,24 @@ export function estadoDeAvisos(e: EntornoDeAvisos): EstadoDeAvisos {
     }
   }
 
+  // ENTRE «SUSCRITO» Y «ENCENDIDO» HAY UN HUECO, Y ES EL QUE SE CUELA.
+  // El navegador tiene su suscripcion pero el servidor no tiene la fila, asi
+  // que no le manda nada a este aparato. Visto desde el navegador es
+  // indistinguible de funcionar, y por eso tiene que decirse en voz alta: es
+  // el unico estado en que todo parece bien y no llega nada.
+  if (e.suscrito && e.registrado === false) {
+    return {
+      estado: 'desincronizado',
+      titulo: 'Este aparato no esta dado de alta en el servidor',
+      explicacion:
+        'El navegador tiene el permiso y su suscripcion, pero el servidor no tiene este '
+        + 'dispositivo en la lista, asi que no le envia nada. Suele pasar porque el navegador '
+        + 'renovo la suscripcion por su cuenta o porque un envio fallo y se dio el aparato por '
+        + 'perdido. Se arregla aqui mismo y no hay que volver a dar permiso.',
+      accion: 'reactivar',
+    }
+  }
+
   if (e.suscrito) {
     return {
       estado: 'encendido',
@@ -106,4 +142,17 @@ export function estadoDeAvisos(e: EntornoDeAvisos): EstadoDeAvisos {
  */
 export function invitaAEncender(e: EstadoDeAvisos): boolean {
   return e.estado === 'apagado' || e.estado === 'instalar-primero'
+}
+
+/**
+ * ¿Hay que AVISAR DE QUE LOS AVISOS NO LLEGAN, aunque no se esté mirando la
+ * pantalla de avisos?
+ *
+ * Solo en un caso: el aparato se cree encendido y el servidor no lo tiene. Los
+ * demás estados los conoce quien los provocó —no dio permiso, no lo ha
+ * encendido, no ha instalado la aplicación—, pero este no lo provocó nadie y
+ * no se nota: lo único que se percibe es que la gente deja de contestar.
+ */
+export function avisaDeQueNoLlegan(e: EstadoDeAvisos): boolean {
+  return e.estado === 'desincronizado'
 }

@@ -67,6 +67,22 @@ export function AvisosCard() {
     onError: (e) => toast.push('error', errorMessage(e)),
   })
 
+  /**
+   * Volver a dar de alta este aparato sin volver a pedir permiso.
+   *
+   * Es el boton del estado `desincronizado`, el unico en que todo parece bien
+   * y no llega nada: el navegador tiene su suscripcion y el servidor no tiene
+   * la fila. Ver `pushRepo.reparar`.
+   */
+  const reparar = useMutation({
+    mutationFn: () => pushRepo.reparar(userId!),
+    onSuccess: () => {
+      refresca()
+      toast.push('success', 'Este dispositivo vuelve a estar dado de alta')
+    },
+    onError: (e) => toast.push('error', errorMessage(e)),
+  })
+
   const apagar = useMutation({
     mutationFn: () => pushRepo.desuscribir(),
     onSuccess: () => {
@@ -176,6 +192,13 @@ export function AvisosCard() {
               onClick={() => encender.mutate()}
             >
               Avisarme en este dispositivo
+            </Button>
+          ) : estado.accion === 'reactivar' ? (
+            <Button
+              size="sm" className="mt-2" loading={reparar.isPending}
+              onClick={() => reparar.mutate()}
+            >
+              Volver a dar de alta este dispositivo
             </Button>
           ) : estado.accion === 'apagar' ? (
             <>

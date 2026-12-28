@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  estadoDeAvisos, invitaAEncender, type EntornoDeAvisos,
+  avisaDeQueNoLlegan, estadoDeAvisos, invitaAEncender, type EntornoDeAvisos,
 } from '@/domain/avisos/estado-del-dispositivo'
 
 const base: EntornoDeAvisos = {
@@ -53,6 +53,66 @@ describe('en que situacion esta este aparato', () => {
   it('bloqueado pesa mas que suscrito: una suscripcion vieja con el permiso retirado no sirve', () => {
     const r = estadoDeAvisos({ ...base, permiso: 'denied', suscrito: true })
     expect(r.estado).toBe('bloqueado')
+  })
+})
+
+describe('el hueco entre el navegador y el servidor', () => {
+  // EL FALLO QUE SE CORRIGE AQUI (28-12-2026). Un comentario del 23 de
+  // diciembre aparecio en la campana y no sono en ningun aparato. El reparto
+  // habia hecho su trabajo -el registro del workflow de ese dia dice «avisos
+  // entregados: 1», sin un solo fallo-, y aun asi la pantalla de avisos decia
+  // «este dispositivo recibe avisos». Las dos cosas pueden ser ciertas a la
+  // vez: la suscripcion vive en el navegador Y en una fila del servidor, y si
+  // se pierde la fila -el navegador la renovo, o un envio devolvio 410 y el
+  // reparto la dio por muerta- el navegador sigue diciendo que si. Era el
+  // unico estado sin sintoma.
+  const suscrito: Partial<EntornoDeAvisos> = { permiso: 'granted', suscrito: true }
+
+  it('el navegador dice que si y el servidor no lo tiene: se dice, y se ofrece repararlo', () => {
+    const r = estadoDeAvisos({ ...base, ...suscrito, registrado: false })
+    expect(r.estado).toBe('desincronizado')
+    expect(r.accion).toBe('reactivar')
+  })
+
+  it('los dos dicen que si: encendido de verdad', () => {
+    const r = estadoDeAvisos({ ...base, ...suscrito, registrado: true })
+    expect(r.estado).toBe('encendido')
+    expect(r.accion).toBe('apagar')
+  })
+
+  it('mientras no se sabe, NO se da la alarma', () => {
+    // `undefined` es «todavia no ha contestado el servidor», no «no te tiene».
+    // Confundirlos pondria el aviso rojo en cada carga de la pagina, y un
+    // aviso que sale siempre se aprende a no mirar.
+    expect(estadoDeAvisos({ ...base, ...suscrito }).estado).toBe('encendido')
+  })
+
+  it('sin suscripcion en el navegador, el dato del servidor no cambia nada', () => {
+    // Aqui lo que falta es encenderlo, y decir ademas que el servidor no lo
+    // tiene seria contar dos veces lo mismo.
+    expect(estadoDeAvisos({ ...base, registrado: false }).estado).toBe('apagado')
+  })
+
+  it('bloqueado pesa mas: sin permiso no hay nada que reparar', () => {
+    expect(
+      estadoDeAvisos({ ...base, permiso: 'denied', suscrito: true, registrado: false }).estado,
+    ).toBe('bloqueado')
+  })
+})
+
+describe('cuando hay que avisar de que los avisos no llegan', () => {
+  const avisa = (e: Partial<EntornoDeAvisos>) => avisaDeQueNoLlegan(estadoDeAvisos({ ...base, ...e }))
+
+  it('solo el estado que no se nota', () => {
+    expect(avisa({ permiso: 'granted', suscrito: true, registrado: false })).toBe(true)
+  })
+
+  it('lo que uno mismo ha decidido no se le echa en cara', () => {
+    expect(avisa({})).toBe(false)                                        // apagado
+    expect(avisa({ permiso: 'denied' })).toBe(false)                     // bloqueado
+    expect(avisa({ soporta: false })).toBe(false)                        // sin soporte
+    expect(avisa({ soporta: false, esIOS: true })).toBe(false)           // falta instalar
+    expect(avisa({ permiso: 'granted', suscrito: true, registrado: true })).toBe(false)
   })
 })
 
